@@ -1,0 +1,9 @@
+{
+    "name": "immunecheck-prototype",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "test": "node --test tests/",
+        "check": "bash scripts/check.sh"
+    }
+}
