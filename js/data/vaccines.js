@@ -57,6 +57,69 @@ export const VACCINES = [
         validityMonths: null,
         description: 'Protects against hepatitis B, a liver infection spread through blood and bodily fluids.',
         notes: 'Usually a three-dose series in infancy or adolescence; treated as lifelong in this demo.'
+    },
+    {
+        id: 'hpv',
+        name: 'HPV',
+        aliases: ['Human Papillomavirus', 'Gardasil', 'Cervarix'],
+        category: 'routine',
+        validityMonths: null,
+        description: 'Protects against human papillomavirus types linked to cervical and other cancers.',
+        notes: 'Offered in adolescence; completion of the series is treated as lifelong protection in this demo.'
+    },
+    {
+        id: 'meningococcal',
+        name: 'Meningococcal',
+        aliases: ['Meningitis', 'MenACWY', 'MenB'],
+        category: 'routine',
+        validityMonths: 60,
+        description: 'Protects against meningococcal disease, including meningitis and bloodstream infections.',
+        notes: 'Booster every 5 years; required for some group settings and pilgrimages. Simplified for this demo.'
+    },
+    {
+        id: 'pneumococcal',
+        name: 'Pneumococcal',
+        aliases: ['Pneumonia', 'PPSV23', 'PCV13'],
+        category: 'routine',
+        validityMonths: null,
+        description: 'Protects against pneumococcal infections such as pneumonia, meningitis and ear infections.',
+        notes: 'Recommended for infants, older adults and people with certain chronic conditions.'
+    },
+    {
+        id: 'influenza',
+        name: 'Influenza',
+        aliases: ['Flu', 'Flu shot'],
+        category: 'routine',
+        validityMonths: 12,
+        description: 'Seasonal vaccine that protects against the influenza viruses expected each season.',
+        notes: 'Recommended yearly for everyone 6 months and older; validity is simplified to 12 months in this demo.'
+    },
+    {
+        id: 'rotavirus',
+        name: 'Rotavirus',
+        aliases: ['RV', 'Rotarix', 'RotaTeq'],
+        category: 'routine',
+        validityMonths: null,
+        description: 'Oral vaccine that protects infants against rotavirus, a common cause of severe diarrhea.',
+        notes: 'Given in the first months of life; treated as lifelong in this demo.'
+    },
+    {
+        id: 'hib',
+        name: 'Haemophilus influenzae type b',
+        aliases: ['Hib', 'Hib vaccine'],
+        category: 'routine',
+        validityMonths: null,
+        description: 'Protects against Hib bacteria that can cause meningitis and pneumonia in young children.',
+        notes: 'Part of the routine infant series; treated as lifelong in this demo.'
+    },
+    {
+        id: 'shingles',
+        name: 'Shingles',
+        aliases: ['Herpes Zoster', 'Shingrix', 'Zoster'],
+        category: 'routine',
+        validityMonths: 60,
+        description: 'Protects against shingles and post-herpetic neuralgia in adults.',
+        notes: 'Recommended from age 50 as a two-dose series; validity is simplified to 5 years in this demo.'
     }
 ];
 
