@@ -120,6 +120,60 @@ export const VACCINES = [
         validityMonths: 60,
         description: 'Protects against shingles and post-herpetic neuralgia in adults.',
         notes: 'Recommended from age 50 as a two-dose series; validity is simplified to 5 years in this demo.'
+    },
+    {
+        id: 'typhoid',
+        name: 'Typhoid',
+        aliases: ['Typhoid fever', 'Vi polysaccharide'],
+        category: 'travel',
+        validityMonths: 36,
+        description: 'Protects against typhoid fever, a bacterial infection spread through contaminated food and water.',
+        notes: 'Recommended for travel to risk areas; the injectable vaccine is simplified to 3 years of protection.'
+    },
+    {
+        id: 'yellowFever',
+        name: 'Yellow Fever',
+        aliases: ['Yellow fever', 'YF', 'Stamaril'],
+        category: 'travel',
+        validityMonths: null,
+        description: 'Protects against yellow fever, a mosquito-borne infection found in tropical parts of Africa and South America.',
+        notes: 'Required for entry to some countries; a single dose is treated as lifelong in this demo.'
+    },
+    {
+        id: 'rabies',
+        name: 'Rabies',
+        aliases: ['Rabies vaccine'],
+        category: 'travel',
+        validityMonths: 36,
+        description: 'Pre-exposure protection against rabies for travellers who may come into contact with animals.',
+        notes: 'Recommended for long trips or outdoor work; any animal bite still needs urgent medical care.'
+    },
+    {
+        id: 'japaneseEncephalitis',
+        name: 'Japanese Encephalitis',
+        aliases: ['JE', 'Japanese B encephalitis'],
+        category: 'travel',
+        validityMonths: 24,
+        description: 'Protects against Japanese encephalitis, a mosquito-borne virus found in parts of Asia.',
+        notes: 'Recommended for longer stays or rural travel; simplified to 2 years of protection in this demo.'
+    },
+    {
+        id: 'cholera',
+        name: 'Cholera',
+        aliases: ['Cholera vaccine', 'Dukoral'],
+        category: 'travel',
+        validityMonths: 24,
+        description: 'Oral vaccine that reduces the risk of cholera in areas with limited safe water and sanitation.',
+        notes: 'Considered for humanitarian, aid and outbreak-response travel; simplified to 2 years in this demo.'
+    },
+    {
+        id: 'tickEncephalitis',
+        name: 'Tick-borne Encephalitis',
+        aliases: ['TBE', 'Tick encephalitis', 'FSME'],
+        category: 'travel',
+        validityMonths: 36,
+        description: 'Protects against tick-borne encephalitis, a viral infection spread by ticks in parts of Europe and Asia.',
+        notes: 'Recommended for outdoor activities in forested risk areas; simplified to 3 years in this demo.'
     }
 ];
 
