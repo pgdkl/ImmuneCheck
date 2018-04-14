@@ -61,6 +61,46 @@ export const DESTINATIONS = [
         required: [],
         recommended: ['hepatitisA', 'typhoid'],
         notes: 'No vaccinations are required for entry; hepatitis A and typhoid vaccines are recommended for most travellers, especially outside major resorts.'
+    },
+    {
+        id: 'india',
+        name: 'India',
+        region: 'Asia',
+        required: [],
+        recommended: ['hepatitisA', 'typhoid', 'japaneseEncephalitis', 'rabies'],
+        notes: 'No vaccinations are required for entry; hepatitis A, typhoid, Japanese encephalitis and rabies protection are recommended for many itineraries.'
+    },
+    {
+        id: 'thailand',
+        name: 'Thailand',
+        region: 'Asia',
+        required: [],
+        recommended: ['hepatitisA', 'typhoid', 'japaneseEncephalitis', 'rabies'],
+        notes: 'No vaccinations are required for entry; hepatitis A, typhoid and rabies protection are recommended, with Japanese encephalitis vaccine for rural or longer stays.'
+    },
+    {
+        id: 'vietnam',
+        name: 'Vietnam',
+        region: 'Asia',
+        required: [],
+        recommended: ['hepatitisA', 'typhoid', 'japaneseEncephalitis'],
+        notes: 'No vaccinations are required for entry; hepatitis A, typhoid and Japanese encephalitis vaccines are recommended for most travellers.'
+    },
+    {
+        id: 'indonesia',
+        name: 'Indonesia',
+        region: 'Asia',
+        required: ['yellowFever'],
+        recommended: ['hepatitisA', 'typhoid', 'japaneseEncephalitis', 'rabies'],
+        notes: 'Yellow fever vaccination is required for travellers arriving from countries with a yellow fever risk; hepatitis A, typhoid, Japanese encephalitis and rabies protection are recommended.'
+    },
+    {
+        id: 'philippines',
+        name: 'Philippines',
+        region: 'Asia',
+        required: [],
+        recommended: ['hepatitisA', 'typhoid', 'rabies'],
+        notes: 'No vaccinations are required for entry; hepatitis A and typhoid vaccines are recommended, along with rabies pre-exposure vaccination for rural travel or animal work.'
     }
 ];
 
