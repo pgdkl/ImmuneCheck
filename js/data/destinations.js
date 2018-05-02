@@ -101,6 +101,38 @@ export const DESTINATIONS = [
         required: [],
         recommended: ['hepatitisA', 'typhoid', 'rabies'],
         notes: 'No vaccinations are required for entry; hepatitis A and typhoid vaccines are recommended, along with rabies pre-exposure vaccination for rural travel or animal work.'
+    },
+    {
+        id: 'china',
+        name: 'China',
+        region: 'Asia',
+        required: [],
+        recommended: ['hepatitisA', 'typhoid', 'japaneseEncephalitis'],
+        notes: 'No vaccinations are required for entry; hepatitis A and typhoid vaccines are recommended for most travellers, with Japanese encephalitis vaccine for rural stays.'
+    },
+    {
+        id: 'japan',
+        name: 'Japan',
+        region: 'Asia',
+        required: [],
+        recommended: ['japaneseEncephalitis'],
+        notes: 'No vaccinations are required for entry; Japanese encephalitis vaccine is recommended for rural travel or extended stays in risk areas.'
+    },
+    {
+        id: 'pakistan',
+        name: 'Pakistan',
+        region: 'Asia',
+        required: [],
+        recommended: ['hepatitisA', 'typhoid', 'polio', 'rabies'],
+        notes: 'No vaccinations are required for entry; hepatitis A, typhoid, polio and rabies protection are recommended, and proof of polio vaccination may be requested for long stays.'
+    },
+    {
+        id: 'saudiArabia',
+        name: 'Saudi Arabia',
+        region: 'Middle East',
+        required: ['meningococcal'],
+        recommended: ['hepatitisA', 'typhoid'],
+        notes: 'Meningococcal vaccination is required for pilgrims travelling for Hajj or Umrah; hepatitis A and typhoid vaccines are recommended for most travellers.'
     }
 ];
 
