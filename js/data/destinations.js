@@ -133,6 +133,46 @@ export const DESTINATIONS = [
         required: ['meningococcal'],
         recommended: ['hepatitisA', 'typhoid'],
         notes: 'Meningococcal vaccination is required for pilgrims travelling for Hajj or Umrah; hepatitis A and typhoid vaccines are recommended for most travellers.'
+    },
+    {
+        id: 'unitedKingdom',
+        name: 'United Kingdom',
+        region: 'Europe',
+        required: [],
+        recommended: [],
+        notes: 'No vaccinations are required for entry; make sure routine immunisations are up to date before travelling.'
+    },
+    {
+        id: 'france',
+        name: 'France',
+        region: 'Europe',
+        required: [],
+        recommended: ['tickEncephalitis'],
+        notes: 'No vaccinations are required for entry; tick-borne encephalitis vaccine is recommended for outdoor travel in risk areas such as Alsace.'
+    },
+    {
+        id: 'germany',
+        name: 'Germany',
+        region: 'Europe',
+        required: [],
+        recommended: ['tickEncephalitis'],
+        notes: 'No vaccinations are required for entry; tick-borne encephalitis vaccine is recommended for outdoor activities in southern risk areas.'
+    },
+    {
+        id: 'italy',
+        name: 'Italy',
+        region: 'Europe',
+        required: [],
+        recommended: ['tickEncephalitis'],
+        notes: 'No vaccinations are required for entry; tick-borne encephalitis vaccine is recommended for outdoor travel in north-eastern risk areas.'
+    },
+    {
+        id: 'spain',
+        name: 'Spain',
+        region: 'Europe',
+        required: [],
+        recommended: [],
+        notes: 'No vaccinations are required for entry; make sure routine immunisations are up to date before travelling.'
     }
 ];
 
