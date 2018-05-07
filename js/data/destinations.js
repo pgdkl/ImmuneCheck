@@ -173,8 +173,37 @@ export const DESTINATIONS = [
         required: [],
         recommended: [],
         notes: 'No vaccinations are required for entry; make sure routine immunisations are up to date before travelling.'
+    },
+    {
+        id: 'mexico',
+        name: 'Mexico',
+        region: 'North America',
+        required: [],
+        recommended: ['hepatitisA', 'typhoid'],
+        notes: 'No vaccinations are required for entry; hepatitis A and typhoid vaccines are recommended for most travellers, particularly outside resort areas.'
+    },
+    {
+        id: 'unitedStates',
+        name: 'United States',
+        region: 'North America',
+        required: [],
+        recommended: [],
+        notes: 'No vaccinations are required for entry; routine immunisations should be up to date, and seasonal influenza vaccine is recommended.'
+    },
+    {
+        id: 'australia',
+        name: 'Australia',
+        region: 'Oceania',
+        required: [],
+        recommended: [],
+        notes: 'No vaccinations are required for entry; routine immunisations should be up to date before travelling.'
     }
 ];
+
+// Unique home-country options for profile and signup selects: Canada plus every destination country.
+export const HOME_COUNTRIES = [
+    ...new Set(['Canada', ...DESTINATIONS.map((destination) => destination.name)])
+].sort((a, b) => a.localeCompare(b));
 
 export function getDestination(id) {
     return DESTINATIONS.find((destination) => destination.id === id);
