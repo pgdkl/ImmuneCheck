@@ -40,5 +40,35 @@ export const ROUTINE_SCHEDULE = [
         age: '18 months',
         vaccines: ['tetanus', 'polio', 'hib', 'mmr', 'varicella'],
         notes: 'Booster doses for Tdap, polio and Hib, along with the second doses of MMR and varicella vaccines.'
+    },
+    {
+        id: '4-6-years',
+        age: '4-6 years',
+        vaccines: ['tetanus', 'polio', 'mmr', 'varicella'],
+        notes: 'Preschool booster for Tdap and polio, plus second doses of MMR and varicella if the series is not already complete.'
+    },
+    {
+        id: '9-13-years',
+        age: '9-13 years',
+        vaccines: ['hpv', 'hepatitisB'],
+        notes: 'HPV vaccine is offered through school-based programs; hepatitis B vaccine completes the series for those not vaccinated at birth.'
+    },
+    {
+        id: '14-16-years',
+        age: '14-16 years',
+        vaccines: ['tetanus', 'meningococcal'],
+        notes: 'Adolescent booster for Tdap and a meningococcal conjugate booster.'
+    },
+    {
+        id: 'annual',
+        age: 'Every year',
+        vaccines: ['influenza'],
+        notes: 'Annual influenza vaccination is recommended for everyone 6 months and older.'
+    },
+    {
+        id: '65-plus',
+        age: '65 years and older',
+        vaccines: ['shingles', 'pneumococcal', 'influenza'],
+        notes: 'Shingles vaccine (two doses), pneumococcal vaccine if not previously received, and annual influenza vaccination.'
     }
 ];
