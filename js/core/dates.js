@@ -4,6 +4,11 @@
  */
 
 const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
+const MONTH_NAMES = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+];
+const MS_PER_DAY = 86400000;
 
 function pad2(value) {
     return String(value).padStart(2, '0');
@@ -59,4 +64,39 @@ export function parseISODate(value) {
 /** True when value is a strict 'YYYY-MM-DD' string representing a real calendar date. */
 export function isValidISODate(value) {
     return parseISODate(value) !== null;
+}
+
+/**
+ * Add a number of months to an ISO date, clamping the day to the end of the target month.
+ * Returns null when the input date is invalid or months is not finite.
+ */
+export function addMonths(isoDate, months) {
+    const date = parseISODate(isoDate);
+    if (!date || !Number.isFinite(months)) {
+        return null;
+    }
+    const totalMonths = date.getUTCFullYear() * 12 + date.getUTCMonth() + Math.trunc(months);
+    const year = Math.floor(totalMonths / 12);
+    const monthIndex = totalMonths - year * 12;
+    const day = Math.min(date.getUTCDate(), daysInMonth(year, monthIndex));
+    return formatISODate(utcDate(year, monthIndex, day));
+}
+
+/** Whole days from fromISO to toISO (to - from); returns 0 when either date is invalid. */
+export function daysBetween(fromISO, toISO) {
+    const from = parseISODate(fromISO);
+    const to = parseISODate(toISO);
+    if (!from || !to) {
+        return 0;
+    }
+    return Math.round((to.getTime() - from.getTime()) / MS_PER_DAY);
+}
+
+/** Human readable date such as 'Apr 11, 2019'; returns '' when the date is invalid. */
+export function formatDisplayDate(isoDate) {
+    const date = parseISODate(isoDate);
+    if (!date) {
+        return '';
+    }
+    return `${MONTH_NAMES[date.getUTCMonth()]} ${date.getUTCDate()}, ${date.getUTCFullYear()}`;
 }
