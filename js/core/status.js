@@ -81,3 +81,70 @@ export function getRecordStatus(record, nowISO = todayISO(), nearDays = NEAR_EXP
 export function statusPriority(code) {
     return Object.prototype.hasOwnProperty.call(CODE_PRIORITY, code) ? CODE_PRIORITY[code] : 3;
 }
+
+function vaccineNameFor(record) {
+    const vaccine = record ? getVaccine(record.vaccineId) : null;
+    if (vaccine) {
+        return vaccine.name;
+    }
+    return typeof record?.vaccineId === 'string' ? record.vaccineId : '';
+}
+
+/**
+ * Return a new array of records ordered by urgency: expired first, then soon,
+ * then ok (soonest expiry first), then unknown; ties broken by vaccine name.
+ */
+export function sortRecordsByUrgency(records, nowISO = todayISO(), nearDays = NEAR_EXPIRY_DAYS) {
+    const list = Array.isArray(records) ? records : [];
+    const decorated = list.map((record, index) => ({
+        record,
+        index,
+        status: getRecordStatus(record, nowISO, nearDays),
+        name: vaccineNameFor(record)
+    }));
+    decorated.sort((a, b) => {
+        const priorityDiff = statusPriority(a.status.code) - statusPriority(b.status.code);
+        if (priorityDiff !== 0) {
+            return priorityDiff;
+        }
+        if (a.status.code === 'expired' || a.status.code === 'soon') {
+            const daysA = a.status.daysLeft ?? 0;
+            const daysB = b.status.daysLeft ?? 0;
+            if (daysA !== daysB) {
+                return daysA - daysB;
+            }
+        } else if (a.status.code === 'ok') {
+            const expiryA = a.status.expiresOn ?? '9999-12-31';
+            const expiryB = b.status.expiresOn ?? '9999-12-31';
+            if (expiryA !== expiryB) {
+                return expiryA < expiryB ? -1 : 1;
+            }
+        }
+        const nameDiff = a.name.localeCompare(b.name, 'en', { sensitivity: 'base' });
+        if (nameDiff !== 0) {
+            return nameDiff;
+        }
+        return a.index - b.index;
+    });
+    return decorated.map((entry) => entry.record);
+}
+
+/**
+ * Count records by status and report the worst status present.
+ * Returns { total, expired, soon, ok, unknown, worst } where worst is 'empty' for no records.
+ */
+export function summarizeRecords(records, nowISO = todayISO(), nearDays = NEAR_EXPIRY_DAYS) {
+    const list = Array.isArray(records) ? records : [];
+    const summary = { total: list.length, expired: 0, soon: 0, ok: 0, unknown: 0, worst: 'empty' };
+    let worstPriority = Infinity;
+    for (const record of list) {
+        const { code } = getRecordStatus(record, nowISO, nearDays);
+        summary[code] += 1;
+        const priority = statusPriority(code);
+        if (priority < worstPriority) {
+            worstPriority = priority;
+            summary.worst = code;
+        }
+    }
+    return summary;
+}
