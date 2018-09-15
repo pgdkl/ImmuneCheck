@@ -4,6 +4,8 @@
  * this is not a substitute for server-side authentication in a real product.
  */
 
+import { MEMBER_COLORS } from './records.js';
+
 export const DEMO_EMAIL = 'demo@immunecheck.app';
 export const DEMO_PASSWORD = 'demo1234';
 
@@ -130,4 +132,73 @@ export async function verifyPassword(password, salt, expectedHash) {
         difference |= actual.charCodeAt(index) ^ expected.charCodeAt(index);
     }
     return difference === 0;
+}
+
+function randomToken() {
+    const cryptoObj = globalThis.crypto;
+    if (cryptoObj && typeof cryptoObj.randomUUID === 'function') {
+        return cryptoObj.randomUUID();
+    }
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+/**
+ * Create a new user with a salted password hash, default notification settings,
+ * and a first family member representing the user ("Self").
+ */
+export async function createUser({ name, email, password, homeCountry = 'Canada' } = {}) {
+    const now = new Date().toISOString();
+    const cleanName = typeof name === 'string' ? name.trim() : '';
+    const cleanEmail = normalizeEmail(email);
+    const cleanCountry = typeof homeCountry === 'string' && homeCountry.trim() ? homeCountry.trim() : 'Canada';
+    const passwordSalt = randomToken();
+    const passwordHash = await hashPassword(password, passwordSalt);
+    const member = {
+        id: `m_${randomToken()}`,
+        name: cleanName,
+        relationship: 'Self',
+        color: MEMBER_COLORS[0],
+        createdAt: now,
+        updatedAt: now,
+        records: []
+    };
+    return {
+        id: `u_${randomToken()}`,
+        name: cleanName,
+        email: cleanEmail,
+        passwordHash,
+        passwordSalt,
+        homeCountry: cleanCountry,
+        createdAt: now,
+        settings: { expiryAlerts: true, outbreakAlerts: true },
+        members: [member]
+    };
+}
+
+/** Return the user whose email matches (case-insensitively) and whose password verifies, or null. */
+export async function authenticateUser(users, email, password) {
+    if (!Array.isArray(users) || typeof password !== 'string' || password.length === 0) {
+        return null;
+    }
+    const target = normalizeEmail(email);
+    if (!target) {
+        return null;
+    }
+    const user = users.find((candidate) => candidate && normalizeEmail(candidate.email) === target);
+    if (!user) {
+        return null;
+    }
+    const matches = await verifyPassword(password, user.passwordSalt, user.passwordHash);
+    return matches ? user : null;
+}
+
+/** Shallow copy of a user without the password hash and salt fields. */
+export function publicUser(user) {
+    if (!user || typeof user !== 'object') {
+        return null;
+    }
+    const safe = { ...user };
+    delete safe.passwordHash;
+    delete safe.passwordSalt;
+    return safe;
 }
