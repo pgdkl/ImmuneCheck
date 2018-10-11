@@ -6,6 +6,7 @@
 import { DEMO_EMAIL } from './auth.js';
 import { addMonths, isValidISODate, todayISO } from './dates.js';
 import { MEMBER_COLORS } from './records.js';
+import { validateImportData } from './validation.js';
 
 export const STORAGE_KEY = 'immunecheck.state.v1';
 
@@ -74,4 +75,76 @@ export function createSeedState(nowISO = todayISO()) {
         session: { userId: 'u1' },
         activeMemberId: 'm1'
     };
+}
+
+/**
+ * Create a storage adapter around a localStorage-like object.
+ * options.nowISO pins the date used when seeding or resetting without an explicit date,
+ * which keeps tests deterministic.
+ */
+export function createStore(storage = globalThis.localStorage, options = {}) {
+    const configuredNow = isValidISODate(options.nowISO) ? options.nowISO : null;
+
+    function referenceISO(explicit) {
+        if (isValidISODate(explicit)) {
+            return explicit;
+        }
+        return configuredNow || todayISO();
+    }
+
+    function getStorage() {
+        if (storage && typeof storage.getItem === 'function' && typeof storage.setItem === 'function') {
+            return storage;
+        }
+        return null;
+    }
+
+    function seed() {
+        return createSeedState(referenceISO());
+    }
+
+    function load() {
+        const target = getStorage();
+        if (!target) {
+            return seed();
+        }
+        let raw;
+        try {
+            raw = target.getItem(STORAGE_KEY);
+        } catch {
+            return seed();
+        }
+        if (typeof raw !== 'string' || raw.trim() === '') {
+            return seed();
+        }
+        let parsed;
+        try {
+            parsed = JSON.parse(raw);
+        } catch {
+            return seed();
+        }
+        const check = validateImportData(parsed);
+        return check.valid ? parsed : seed();
+    }
+
+    function save(state) {
+        const target = getStorage();
+        if (!target) {
+            return false;
+        }
+        try {
+            target.setItem(STORAGE_KEY, JSON.stringify(state));
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    function reset(nowISO) {
+        const state = createSeedState(referenceISO(nowISO));
+        save(state);
+        return state;
+    }
+
+    return { load, save, reset };
 }
