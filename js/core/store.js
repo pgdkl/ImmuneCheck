@@ -146,5 +146,41 @@ export function createStore(storage = globalThis.localStorage, options = {}) {
         return state;
     }
 
-    return { load, save, reset };
+    function exportData(state) {
+        return JSON.stringify(state, null, 2);
+    }
+
+    function importData(jsonText) {
+        if (typeof jsonText !== 'string' || jsonText.trim() === '') {
+            return { ok: false, error: 'Import data is empty.' };
+        }
+        let parsed;
+        try {
+            parsed = JSON.parse(jsonText);
+        } catch {
+            return { ok: false, error: 'Import data is not valid JSON.' };
+        }
+        const check = validateImportData(parsed);
+        if (!check.valid) {
+            const firstError = Object.values(check.errors)[0];
+            return { ok: false, error: firstError || 'Import data is invalid.' };
+        }
+        return { ok: true, state: parsed };
+    }
+
+    function getCurrentUser(state) {
+        if (!state || !state.session || typeof state.session.userId !== 'string' || !Array.isArray(state.users)) {
+            return null;
+        }
+        return state.users.find((user) => user && user.id === state.session.userId) || null;
+    }
+
+    function getMemberById(user, memberId) {
+        if (!user || !Array.isArray(user.members)) {
+            return null;
+        }
+        return user.members.find((member) => member && member.id === memberId) || null;
+    }
+
+    return { load, save, reset, exportData, importData, getCurrentUser, getMemberById };
 }
