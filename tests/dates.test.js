@@ -72,3 +72,62 @@ test('isValidISODate is strict about format and real calendar dates', () => {
     assert.equal(isValidISODate(undefined), false);
     assert.equal(isValidISODate(20190411), false);
 });
+
+test('addMonths adds calendar months and clamps to the end of shorter months', () => {
+    assert.equal(addMonths('2019-01-15', 1), '2019-02-15');
+    assert.equal(addMonths('2019-01-31', 1), '2019-02-28');
+    assert.equal(addMonths('2020-01-31', 1), '2020-02-29');
+    assert.equal(addMonths('2019-05-31', 1), '2019-06-30');
+    assert.equal(addMonths('2019-03-31', -1), '2019-02-28');
+    assert.equal(addMonths('2019-01-31', -2), '2018-11-30');
+    assert.equal(addMonths('2019-12-15', 1), '2020-01-15');
+    assert.equal(addMonths('2019-01-15', -1), '2018-12-15');
+    assert.equal(addMonths('2020-02-29', 12), '2021-02-28');
+    assert.equal(addMonths('2020-02-29', 48), '2024-02-29');
+    assert.equal(addMonths('2019-04-11', 240), '2039-04-11');
+    assert.equal(addMonths('2019-04-11', 0), '2019-04-11');
+    assert.equal(addMonths('2019-04-11', 36), '2022-04-11');
+});
+
+test('addMonths returns null for invalid dates or non-finite month counts', () => {
+    assert.equal(addMonths('2019-02-30', 1), null);
+    assert.equal(addMonths('not-a-date', 1), null);
+    assert.equal(addMonths('', 1), null);
+    assert.equal(addMonths(null, 1), null);
+    assert.equal(addMonths(undefined, 1), null);
+    assert.equal(addMonths('2019-01-15', NaN), null);
+    assert.equal(addMonths('2019-01-15', Infinity), null);
+    assert.equal(addMonths('2019-01-15', -Infinity), null);
+    assert.equal(addMonths('2019-01-15', '2'), null);
+});
+
+test('daysBetween counts whole days from first to second date', () => {
+    assert.equal(daysBetween('2019-04-11', '2019-04-11'), 0);
+    assert.equal(daysBetween('2019-04-11', '2019-04-21'), 10);
+    assert.equal(daysBetween('2019-04-21', '2019-04-11'), -10);
+    assert.equal(daysBetween('2018-12-31', '2019-01-01'), 1);
+    assert.equal(daysBetween('2019-02-28', '2019-03-01'), 1);
+    assert.equal(daysBetween('2020-02-28', '2020-03-01'), 2);
+    assert.equal(daysBetween('2019-01-01', '2020-01-01'), 365);
+    assert.equal(daysBetween('2020-01-01', '2021-01-01'), 366);
+    assert.equal(daysBetween('2019-04-11', '2029-04-08'), 3650);
+});
+
+test('daysBetween returns 0 when either date is invalid', () => {
+    assert.equal(daysBetween('2019-04-11', 'nope'), 0);
+    assert.equal(daysBetween('2019-02-30', '2019-04-11'), 0);
+    assert.equal(daysBetween(null, '2019-04-11'), 0);
+    assert.equal(daysBetween('2019-04-11', undefined), 0);
+    assert.equal(daysBetween('', ''), 0);
+});
+
+test('formatDisplayDate produces readable UTC dates and blanks for invalid input', () => {
+    assert.equal(formatDisplayDate('2019-04-11'), 'Apr 11, 2019');
+    assert.equal(formatDisplayDate('2019-01-05'), 'Jan 5, 2019');
+    assert.equal(formatDisplayDate('2019-12-31'), 'Dec 31, 2019');
+    assert.equal(formatDisplayDate('2020-02-29'), 'Feb 29, 2020');
+    assert.equal(formatDisplayDate('2019-02-30'), '');
+    assert.equal(formatDisplayDate('April 11, 2019'), '');
+    assert.equal(formatDisplayDate(null), '');
+    assert.equal(formatDisplayDate(undefined), '');
+});
