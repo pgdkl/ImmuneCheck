@@ -144,3 +144,88 @@ test('getRecordStatus falls back to the current date when nowISO is omitted', ()
     assert.ok(['expired', 'soon', 'ok'].includes(status.code));
     assert.equal(typeof status.daysLeft, 'number');
 });
+
+test('statusPriority orders expired, soon, ok and unknown', () => {
+    assert.equal(statusPriority('expired'), 0);
+    assert.equal(statusPriority('soon'), 1);
+    assert.equal(statusPriority('ok'), 2);
+    assert.equal(statusPriority('unknown'), 3);
+    assert.equal(statusPriority('something-else'), 3);
+    assert.equal(statusPriority(undefined), 3);
+});
+
+test('sortRecordsByUrgency returns a new array ordered by urgency then expiry then name', () => {
+    const input = [
+        record('polio', '2004-01-01', { id: 'ok-lifetime-polio' }),
+        record('influenza', '2018-06-11', { id: 'soon-influenza' }),
+        record('tetanus', '2007-04-11', { id: 'expired-tetanus-old' }),
+        record('mmr', '2004-01-01', { id: 'ok-lifetime-mmr' }),
+        record('tetanus', '2016-04-11', { id: 'ok-tetanus' }),
+        record('typhoid', '2015-04-11', { id: 'expired-typhoid-same' }),
+        record('notAVaccine', '2010-01-01', { id: 'unknown-vaccine' }),
+        record('meningococcal', '2014-05-01', { id: 'soon-meningococcal' }),
+        record('typhoid', '2018-06-01', { id: 'ok-typhoid' }),
+        record('tetanus', '2008-04-11', { id: 'expired-tetanus-recent' }),
+        record('tetanus', 'not-a-date', { id: 'unknown-date' }),
+        record('influenza', '2018-08-11', { id: 'ok-influenza' }),
+        record('tetanus', '2009-04-11', { id: 'soon-tetanus-today' })
+    ];
+    const snapshot = input.map((entry) => entry.id);
+    const sorted = sortRecordsByUrgency(input, NOW);
+    assert.notEqual(sorted, input, 'should return a new array');
+    assert.deepEqual(input.map((entry) => entry.id), snapshot, 'input array should not be reordered');
+    assert.deepEqual(sorted.map((entry) => entry.id), [
+        'expired-tetanus-old',
+        'expired-tetanus-recent',
+        'expired-typhoid-same',
+        'soon-tetanus-today',
+        'soon-meningococcal',
+        'soon-influenza',
+        'ok-influenza',
+        'ok-typhoid',
+        'ok-tetanus',
+        'ok-lifetime-mmr',
+        'ok-lifetime-polio',
+        'unknown-vaccine',
+        'unknown-date'
+    ]);
+});
+
+test('sortRecordsByUrgency tolerates empty and non-array input', () => {
+    assert.deepEqual(sortRecordsByUrgency([], NOW), []);
+    assert.deepEqual(sortRecordsByUrgency(null, NOW), []);
+    assert.deepEqual(sortRecordsByUrgency(undefined, NOW), []);
+});
+
+test('summarizeRecords counts each status and reports the worst one', () => {
+    const empty = summarizeRecords([], NOW);
+    assert.deepEqual(empty, { total: 0, expired: 0, soon: 0, ok: 0, unknown: 0, worst: 'empty' });
+    assert.deepEqual(summarizeRecords(null, NOW).worst, 'empty');
+
+    const mixed = summarizeRecords([
+        record('tetanus', '2008-04-11'),
+        record('influenza', '2018-06-11'),
+        record('polio', '2004-01-01'),
+        record('mmr', '2004-01-01'),
+        record('notAVaccine', '2010-01-01')
+    ], NOW);
+    assert.deepEqual(mixed, { total: 5, expired: 1, soon: 1, ok: 2, unknown: 1, worst: 'expired' });
+
+    const withoutExpired = summarizeRecords([
+        record('influenza', '2018-06-11'),
+        record('polio', '2004-01-01'),
+        record('notAVaccine', '2010-01-01')
+    ], NOW);
+    assert.equal(withoutExpired.worst, 'soon');
+    assert.equal(withoutExpired.total, 3);
+
+    const onlyOkAndUnknown = summarizeRecords([
+        record('polio', '2004-01-01'),
+        record('notAVaccine', '2010-01-01')
+    ], NOW);
+    assert.equal(onlyOkAndUnknown.worst, 'ok');
+
+    const onlyUnknown = summarizeRecords([record('notAVaccine', '2010-01-01')], NOW);
+    assert.equal(onlyUnknown.worst, 'unknown');
+    assert.equal(onlyUnknown.unknown, 1);
+});
