@@ -1,0 +1,61 @@
+/* ==========================================================================
+   ImmuneCheck design tokens
+   Light-blue top bar, gray-blue canvas, white cards, crisp status colours.
+   ========================================================================== */
+
+:root {
+  /* Core palette (shared contract) */
+  --primary: #5eb5df;
+  --primary-dark: #2f8fbf;
+  --bg: #e9eff3;
+  --surface: #ffffff;
+  --ink: #333b42;
+  --muted: #6b7780;
+  --red: #ff5a57;
+  --amber: #ffd23f;
+  --green: #58e06b;
+  --border: #d7e0e6;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 6px 18px rgba(20, 40, 60, 0.10);
+  --maxw: 480px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  /* Derived tints for text, borders and soft backgrounds */
+  --primary-strong: #1d6f99;
+  --primary-soft: #e4f3fb;
+  --primary-tint: #f2f9fd;
+  --primary-ink: #0c2c3a;
+  --topbar-ink: #0f2f40;
+  --red-strong: #d93a37;
+  --red-ink: #8f1d17;
+  --red-soft: #ffe9e8;
+  --red-border: #f3bfbc;
+  --amber-ink: #6f5300;
+  --amber-soft: #fff5d1;
+  --amber-border: #efdc98;
+  --green-ink: #17692c;
+  --green-soft: #e2f8e6;
+  --green-border: #b9e6c3;
+  --gray-ink: #56636c;
+  --gray-soft: #eef2f5;
+  --gray-border: #dbe3e8;
+  --border-strong: #b9c8d2;
+
+  /* Shape, depth and motion */
+  --radius-pill: 999px;
+  --shadow-sm: 0 2px 8px rgba(20, 40, 60, 0.08);
+  --shadow-md: 0 10px 24px rgba(20, 40, 60, 0.14);
+  --shadow-lg: 0 18px 48px rgba(10, 25, 38, 0.30);
+  --focus-ring: 0 0 0 3px rgba(47, 143, 191, 0.45);
+  --transition: 160ms ease;
+
+  /* Layout rhythm */
+  --page-pad: 16px;
+  --topbar-h: 60px;
+  --nav-h: 64px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+
+  color-scheme: light;
+}
