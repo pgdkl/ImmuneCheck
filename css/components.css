@@ -1,0 +1,201 @@
+/* ==========================================================================
+   ImmuneCheck shared components
+   Buttons, forms, cards, rows, pills, avatars, notices, modals and toasts.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 22px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--transition), border-color var(--transition),
+    color var(--transition), box-shadow var(--transition), transform var(--transition);
+}
+
+.btn:hover {
+  text-decoration: none;
+}
+
+.btn:active {
+  transform: translateY(1px) scale(0.995);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.btn .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--primary-ink);
+  box-shadow: 0 4px 12px rgba(47, 143, 191, 0.28);
+}
+
+.btn-primary:hover {
+  background: #4da9d8;
+  color: var(--primary-ink);
+}
+
+.btn-primary:active {
+  background: var(--primary-dark);
+  color: var(--primary-ink);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--ink);
+}
+
+.btn-secondary:hover {
+  background: #f5f8fa;
+  border-color: var(--border-strong);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--primary-strong);
+}
+
+.btn-ghost:hover {
+  background: var(--primary-soft);
+}
+
+.btn-danger {
+  background: var(--red);
+  color: #2b0908;
+  box-shadow: 0 4px 12px rgba(255, 90, 87, 0.28);
+}
+
+.btn-danger:hover {
+  background: #f24a47;
+  color: #2b0908;
+}
+
+.btn-outline-danger {
+  background: var(--surface);
+  border-color: var(--red-border);
+  color: #a8231c;
+}
+
+.btn-outline-danger:hover {
+  background: var(--red-soft);
+  border-color: #e9a19d;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-sm {
+  min-height: 38px;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+}
+
+.btn-lg {
+  min-height: 54px;
+  padding: 14px 26px;
+  font-size: 1.05rem;
+}
+
+.btn-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--primary-strong);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.btn-link:hover {
+  color: #155a7e;
+  background: var(--primary-soft);
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btn-row > .btn {
+  flex: 1 1 140px;
+}
+
+/* Round icon-only buttons (top bars, inline row actions) */
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color var(--transition), color var(--transition), transform var(--transition);
+}
+
+.icon-btn:hover {
+  background: rgba(20, 60, 85, 0.08);
+  text-decoration: none;
+}
+
+.icon-btn:active {
+  transform: scale(0.94);
+}
+
+.icon-btn .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.icon-btn--solid {
+  background: var(--primary);
+  color: var(--primary-ink);
+  box-shadow: 0 3px 10px rgba(47, 143, 191, 0.3);
+}
+
+.icon-btn--solid:hover {
+  background: #4da9d8;
+}
+
+.icon-btn--danger {
+  color: var(--red-ink);
+}
+
+.icon-btn--danger:hover {
+  background: var(--red-soft);
+}
