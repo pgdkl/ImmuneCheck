@@ -421,3 +421,250 @@ input[type="search"].input {
   height: 1px;
   background: var(--border);
 }
+
+/* --------------------------------------------------------------------------
+   Cards and lists
+   -------------------------------------------------------------------------- */
+
+.card {
+  padding: 18px;
+  border: 1px solid rgba(215, 224, 230, 0.75);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.card-tight {
+  padding: 14px;
+}
+
+.card-flat {
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+.card-danger {
+  border-color: var(--red-border);
+  background: #fff7f6;
+}
+
+.card-title {
+  margin-bottom: 4px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.card-text {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.card-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.card-link:hover {
+  text-decoration: none;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.card-link .icon {
+  color: var(--muted);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list-tight {
+  gap: 8px;
+}
+
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(215, 224, 230, 0.75);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.list-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.list-row-title {
+  font-weight: 700;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.list-row-text {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   Status pills and badges
+   -------------------------------------------------------------------------- */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.pill-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pill--red {
+  border-color: var(--red-border);
+  background: var(--red-soft);
+  color: #b3261e;
+}
+
+.pill--amber {
+  border-color: var(--amber-border);
+  background: var(--amber-soft);
+  color: var(--amber-ink);
+}
+
+.pill--green {
+  border-color: var(--green-border);
+  background: var(--green-soft);
+  color: var(--green-ink);
+}
+
+.pill--gray {
+  border-color: var(--gray-border);
+  background: var(--gray-soft);
+  color: var(--gray-ink);
+}
+
+.pill--blue {
+  border-color: #bfe0f1;
+  background: var(--primary-soft);
+  color: #175a7a;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--red);
+  color: #2b0908;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.badge--info {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+.badge--neutral {
+  background: var(--gray-soft);
+  color: var(--gray-ink);
+}
+
+.badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--red);
+  color: #2b0908;
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.badge-pill .icon {
+  width: 13px;
+  height: 13px;
+}
+
+/* --------------------------------------------------------------------------
+   Avatars
+   -------------------------------------------------------------------------- */
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  user-select: none;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.28), 0 2px 6px rgba(20, 40, 60, 0.16);
+}
+
+.avatar--sm {
+  width: 34px;
+  height: 34px;
+  font-size: 0.76rem;
+}
+
+.avatar--md {
+  width: 48px;
+  height: 48px;
+  font-size: 1rem;
+}
+
+.avatar--lg {
+  width: 60px;
+  height: 60px;
+  font-size: 1.18rem;
+}
+
+.avatar--xl {
+  width: 76px;
+  height: 76px;
+  font-size: 1.5rem;
+}
+
+.avatar--ring {
+  box-shadow: 0 0 0 3px #ffffff, 0 4px 10px rgba(20, 40, 60, 0.18);
+}
