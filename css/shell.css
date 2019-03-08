@@ -1,0 +1,64 @@
+/* ==========================================================================
+   ImmuneCheck app shell
+   A 480px mobile frame centred on a soft desktop backdrop.
+   ========================================================================== */
+
+body {
+  background-color: #cfdde7;
+  background-image:
+    radial-gradient(circle at 15% 0%, #e7f2f9 0%, rgba(231, 242, 249, 0) 48%),
+    radial-gradient(circle at 90% 100%, #d3e5f0 0%, rgba(211, 229, 240, 0) 52%),
+    linear-gradient(180deg, #dbe8f0 0%, #c6d6e2 100%);
+  background-attachment: fixed;
+}
+
+#app {
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.app-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--maxw);
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  box-shadow: 0 0 0 1px rgba(20, 40, 60, 0.05), 0 20px 60px rgba(20, 40, 60, 0.18);
+}
+
+#view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  outline: none;
+}
+
+.view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 24px;
+}
+
+.view--with-nav {
+  padding-bottom: 18px;
+}
+
+@media (min-width: 540px) {
+  #app {
+    padding: 28px 16px;
+  }
+
+  .app-shell {
+    min-height: calc(100vh - 56px);
+    min-height: calc(100dvh - 56px);
+    border-radius: 30px;
+  }
+}
