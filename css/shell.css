@@ -239,3 +239,187 @@ body {
   line-height: 1.45;
   text-align: center;
 }
+
+/* --------------------------------------------------------------------------
+   Bottom navigation
+   -------------------------------------------------------------------------- */
+
+.bottom-nav {
+  position: sticky;
+  bottom: 0;
+  z-index: 35;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 2px;
+  padding: 6px 6px calc(6px + var(--safe-bottom));
+  border-top: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 -6px 18px rgba(20, 40, 60, 0.08);
+}
+
+.bottom-nav[hidden] {
+  display: none;
+}
+
+.bottom-nav-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 4px 2px;
+  border-radius: 14px;
+  color: #5c6973;
+  font-size: 0.69rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+.bottom-nav-item:hover {
+  color: var(--primary-strong);
+  text-decoration: none;
+}
+
+.bottom-nav-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.bottom-nav-icon .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.bottom-nav-item:hover .bottom-nav-icon {
+  background: #edf4f8;
+  color: var(--ink);
+}
+
+.bottom-nav-item[aria-current="page"] {
+  color: #145b7d;
+  font-weight: 800;
+}
+
+.bottom-nav-item[aria-current="page"] .bottom-nav-icon {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+.bottom-nav-label {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bottom-nav-badge {
+  position: absolute;
+  top: -5px;
+  right: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--red);
+  color: #2b0908;
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+.bottom-nav-item[aria-current="page"] .bottom-nav-badge {
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+@media (min-width: 540px) {
+  .app-shell > .bottom-nav {
+    border-radius: 0 0 30px 30px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Offline banner and shared fallback screen
+   -------------------------------------------------------------------------- */
+
+.offline-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  padding-top: calc(8px + var(--safe-top));
+  background: #5b4708;
+  color: #fff3c4;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.offline-banner .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.view-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 24px var(--page-pad);
+  padding: 28px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.view-error-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--red-soft);
+  color: #b3261e;
+}
+
+.view-error-icon .icon {
+  width: 26px;
+  height: 26px;
+}
+
+.view-error-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.12rem;
+  font-weight: 800;
+}
+
+.view-error-text {
+  max-width: 34ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
