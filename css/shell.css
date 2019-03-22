@@ -423,3 +423,36 @@ body {
   font-size: 0.92rem;
   line-height: 1.45;
 }
+
+/* --------------------------------------------------------------------------
+   Toast placement inside the shell and page transitions
+   -------------------------------------------------------------------------- */
+
+.toast-region {
+  bottom: calc(20px + var(--safe-bottom));
+}
+
+.toast-region--raised {
+  bottom: calc(var(--nav-h) + 24px + var(--safe-bottom));
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.view {
+  animation: page-in 220ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view {
+    animation: none;
+  }
+}
