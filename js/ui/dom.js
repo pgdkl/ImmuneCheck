@@ -161,3 +161,47 @@ export function el(tag, attrs = {}, children = []) {
 
   return node;
 }
+
+/**
+ * Remove every child of a node and return the node for chaining.
+ */
+export function clear(node) {
+  if (!node) return node;
+  while (node.firstChild) {
+    node.removeChild(node.firstChild);
+  }
+  return node;
+}
+
+/**
+ * Query a single element.
+ */
+export function qs(selector, root = document) {
+  if (!root || typeof root.querySelector !== 'function') return null;
+  return root.querySelector(selector);
+}
+
+/**
+ * Query all matching elements as a real array.
+ */
+export function qsa(selector, root = document) {
+  if (!root || typeof root.querySelectorAll !== 'function') return [];
+  return Array.from(root.querySelectorAll(selector));
+}
+
+const HTML_ESCAPES = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+
+/**
+ * Escape a value for safe interpolation into HTML strings.
+ * Views should still prefer textContent / el() for user-provided data.
+ */
+export function escapeHTML(value) {
+  if (value === null || value === undefined) return '';
+  return String(value).replace(/[&<>"']/g, (character) => HTML_ESCAPES[character]);
+}
