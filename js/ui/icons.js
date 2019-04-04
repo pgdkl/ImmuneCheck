@@ -76,6 +76,66 @@ const ICONS = {
   check: [
     ['path', { d: 'M20 6 9 17l-5-5' }],
   ],
+
+  /* Records, account and data management */
+  trash: [
+    ['path', { d: 'M3 6h18' }],
+    ['path', { d: 'M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2' }],
+    ['path', { d: 'M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6' }],
+    ['path', { d: 'M10 11v6' }],
+    ['path', { d: 'M14 11v6' }],
+  ],
+  edit: [
+    ['path', { d: 'M12 20h9' }],
+    ['path', { d: 'M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z' }],
+  ],
+  close: [
+    ['path', { d: 'M18 6 6 18' }],
+    ['path', { d: 'm6 6 12 12' }],
+  ],
+  logout: [
+    ['path', { d: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4' }],
+    ['path', { d: 'm16 17 5-5-5-5' }],
+    ['path', { d: 'M21 12H9' }],
+  ],
+  globe: [
+    ['circle', { cx: 12, cy: 12, r: 9 }],
+    ['path', { d: 'M3 12h18' }],
+    ['path', { d: 'M12 3a14 14 0 0 1 4 9 14 14 0 0 1-4 9 14 14 0 0 1-4-9 14 14 0 0 1 4-9z' }],
+  ],
+  download: [
+    ['path', { d: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4' }],
+    ['path', { d: 'm7 10 5 5 5-5' }],
+    ['path', { d: 'M12 15V3' }],
+  ],
+  upload: [
+    ['path', { d: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4' }],
+    ['path', { d: 'm17 8-5-5-5 5' }],
+    ['path', { d: 'M12 3v12' }],
+  ],
+  refresh: [
+    ['path', { d: 'M21 4v6h-6' }],
+    ['path', { d: 'M3 20v-6h6' }],
+    ['path', { d: 'M3.51 9a9 9 0 0 1 14.85-3.36L21 10' }],
+    ['path', { d: 'M20.49 15A9 9 0 0 1 5.64 18.36L3 14' }],
+  ],
+  info: [
+    ['circle', { cx: 12, cy: 12, r: 10 }],
+    ['path', { d: 'M12 16v-4' }],
+    ['circle', { cx: 12, cy: 8, r: 1, fill: 'currentColor', stroke: 'none' }],
+  ],
+  lock: [
+    ['rect', { x: 3, y: 11, width: 18, height: 11, rx: 2 }],
+    ['path', { d: 'M7 11V7a5 5 0 0 1 10 0v4' }],
+  ],
+  mail: [
+    ['rect', { x: 2, y: 4, width: 20, height: 16, rx: 2 }],
+    ['path', { d: 'm22 6-10 7L2 6' }],
+  ],
+  clock: [
+    ['circle', { cx: 12, cy: 12, r: 9 }],
+    ['path', { d: 'M12 7v5l3 2' }],
+  ],
 };
 
 function svgEl(tag, attrs) {
