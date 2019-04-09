@@ -113,3 +113,68 @@ export function iconButton(iconName, label, options = {}) {
   if (options.disabled) attrs.disabled = true;
   return el('button', attrs, [icon(iconName)]);
 }
+
+/* --------------------------------------------------------------------------
+   Top bar and status pills
+   -------------------------------------------------------------------------- */
+
+/**
+ * Light-blue screen header.
+ * options: { title, subtitle, left, right, center, className }
+ * `left`/`right` are nodes (usually iconButton() results), `center` replaces
+ * the default title/subtitle heading.
+ */
+export function topBar(options = {}) {
+  const { title = '', subtitle = '', left = null, right = null, center = null, className = '' } = options;
+  const heading = center || el('div', { class: 'topbar-heading' }, [
+    el('h1', { class: 'topbar-title', text: String(title) }),
+    subtitle ? el('p', { class: 'topbar-subtitle', text: String(subtitle) }) : null,
+  ]);
+
+  return el('header', { class: ['topbar', className].filter(Boolean).join(' ') }, [
+    el('div', { class: 'topbar-left' }, left ? [left] : []),
+    el('div', { class: 'topbar-center' }, [heading]),
+    el('div', { class: 'topbar-right' }, right ? [right] : []),
+  ]);
+}
+
+const STATUS_META = {
+  expired: { tone: 'red', label: 'Expired' },
+  soon: { tone: 'amber', label: 'Expires soon' },
+  ok: { tone: 'green', label: 'Up to date' },
+  unknown: { tone: 'gray', label: 'Unknown' },
+  missing: { tone: 'red', label: 'Missing' },
+  covered: { tone: 'green', label: 'Covered' },
+};
+
+const PILL_TONES = ['red', 'amber', 'green', 'gray', 'blue'];
+
+/**
+ * Coloured status pill. Accepts a status object ({ code, tone, label }) or
+ * a status code string ('expired' | 'soon' | 'ok' | 'unknown' | 'missing').
+ */
+export function statusPill(status, labelOverride = '') {
+  let code = 'unknown';
+  let tone = 'gray';
+  let label = 'Unknown';
+
+  if (typeof status === 'string') {
+    code = status;
+    const meta = STATUS_META[code] || STATUS_META.unknown;
+    tone = meta.tone;
+    label = meta.label;
+  } else if (status && typeof status === 'object') {
+    code = typeof status.code === 'string' ? status.code : 'unknown';
+    const meta = STATUS_META[code] || STATUS_META.unknown;
+    tone = PILL_TONES.includes(status.tone) ? status.tone : meta.tone;
+    label = typeof status.label === 'string' && status.label ? status.label : meta.label;
+  }
+
+  const safeTone = PILL_TONES.includes(tone) ? tone : 'gray';
+  const text = labelOverride ? String(labelOverride) : label;
+
+  return el('span', { class: `pill pill--${safeTone}`, dataset: { status: code } }, [
+    el('span', { class: 'pill-dot', 'aria-hidden': 'true' }),
+    el('span', { text }),
+  ]);
+}
