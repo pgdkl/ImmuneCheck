@@ -178,3 +178,79 @@ export function statusPill(status, labelOverride = '') {
     el('span', { text }),
   ]);
 }
+
+/* --------------------------------------------------------------------------
+   Section headers, notices and stat chips
+   -------------------------------------------------------------------------- */
+
+/**
+ * Heading row for a section of content.
+ * options: { subtitle, action, className, id }
+ */
+export function sectionHeader(title, options = {}) {
+  const { subtitle = '', action = null, className = '', id } = options;
+  const heading = el('h2', { class: 'section-title', id, text: String(title) });
+  return el('div', { class: ['section-header', className].filter(Boolean).join(' ') }, [
+    el('div', { class: 'section-header-main' }, [
+      heading,
+      subtitle ? el('p', { class: 'section-subtitle', text: String(subtitle) }) : null,
+    ]),
+    action || null,
+  ]);
+}
+
+const NOTICE_META = {
+  info: { icon: 'info' },
+  success: { icon: 'check' },
+  warning: { icon: 'alert' },
+  error: { icon: 'alert' },
+};
+
+/**
+ * Inline informational banner. Error notices are announced as alerts.
+ * options: { role, className, title }
+ */
+export function notice(message, tone = 'info', options = {}) {
+  const safeTone = Object.prototype.hasOwnProperty.call(NOTICE_META, tone) ? tone : 'info';
+  const meta = NOTICE_META[safeTone];
+  const attrs = {
+    class: ['notice', `notice--${safeTone}`, options.className || ''].filter(Boolean).join(' '),
+  };
+  const role = options.role !== undefined ? options.role : safeTone === 'error' ? 'alert' : null;
+  if (role) attrs.role = role;
+
+  const body = typeof message === 'string' || typeof message === 'number'
+    ? el('p', { text: String(message) })
+    : message;
+
+  return el('div', attrs, [icon(meta.icon), body || null]);
+}
+
+/**
+ * Compact summary statistic card used above lists.
+ */
+export function statChip(label, value, tone = '') {
+  const safeTone = ['red', 'amber', 'green', 'gray'].includes(tone) ? `stat--${tone}` : '';
+  return el('div', { class: ['stat', safeTone].filter(Boolean).join(' ') }, [
+    el('span', { class: 'stat-value', text: String(value) }),
+    el('span', { class: 'stat-label', text: String(label) }),
+  ]);
+}
+
+/* --------------------------------------------------------------------------
+   Empty states
+   -------------------------------------------------------------------------- */
+
+/**
+ * Friendly placeholder shown when a list or screen has no data yet.
+ * options: { iconName, title, message, action, className }
+ */
+export function emptyState(options = {}) {
+  const { iconName = 'info', title = '', message = '', action = null, className = '' } = options;
+  return el('div', { class: ['empty-state', className].filter(Boolean).join(' ') }, [
+    el('div', { class: 'empty-icon', 'aria-hidden': 'true' }, [icon(iconName)]),
+    title ? el('h3', { class: 'empty-title', text: String(title) }) : null,
+    message ? el('p', { class: 'empty-text', text: String(message) }) : null,
+    action || null,
+  ]);
+}
