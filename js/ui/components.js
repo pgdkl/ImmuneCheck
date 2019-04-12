@@ -254,3 +254,221 @@ export function emptyState(options = {}) {
     action || null,
   ]);
 }
+
+/* --------------------------------------------------------------------------
+   Form fields
+   -------------------------------------------------------------------------- */
+
+function toOptionNode(choice) {
+  if (choice === null || choice === undefined || choice === false) return null;
+  if (typeof choice === 'string' || typeof choice === 'number') {
+    return el('option', { value: String(choice), text: String(choice) });
+  }
+  const value = choice.value !== undefined && choice.value !== null ? choice.value : choice.label;
+  const label = choice.label !== undefined && choice.label !== null ? choice.label : value;
+  return el('option', {
+    value: String(value === undefined || value === null ? '' : value),
+    text: String(label === undefined || label === null ? '' : label),
+    disabled: Boolean(choice.disabled),
+    selected: Boolean(choice.selected),
+  });
+}
+
+function buildOptionNodes(choices, placeholder) {
+  const nodes = [];
+  if (placeholder) nodes.push(el('option', { value: '', text: String(placeholder) }));
+  if (!Array.isArray(choices)) return nodes;
+
+  choices.forEach((choice) => {
+    if (!choice) return;
+    if (Array.isArray(choice.options)) {
+      const groupLabel = choice.group || choice.label || '';
+      const children = choice.options.map(toOptionNode).filter(Boolean);
+      if (children.length > 0) {
+        nodes.push(el('optgroup', { label: String(groupLabel) }, children));
+      }
+      return;
+    }
+    const option = toOptionNode(choice);
+    if (option) nodes.push(option);
+  });
+
+  return nodes;
+}
+
+/**
+ * Accessible labelled form control with hint and inline error slot.
+ *
+ * Supports text-like inputs, textareas and selects. For selects pass
+ * `options: [{ value, label }]` or grouped `{ group, options: [...] }`.
+ * The returned wrapper exposes `.control` and `.errorEl` references.
+ */
+export function field(options = {}) {
+  const {
+    id,
+    label = '',
+    type = 'text',
+    control: controlOption,
+    name,
+    value = '',
+    placeholder = '',
+    autocomplete,
+    required = false,
+    disabled = false,
+    readonly = false,
+    hint = '',
+    error = '',
+    iconName = '',
+    min,
+    max,
+    maxlength,
+    minlength,
+    step,
+    inputmode,
+    pattern,
+    rows,
+    spellcheck,
+    className = '',
+    options: choices = null,
+  } = options;
+
+  if (!id) throw new Error('field() requires an id option');
+
+  const fieldName = name || id;
+  const controlType = controlOption || (type === 'textarea' ? 'textarea' : type === 'select' ? 'select' : 'input');
+  const stringValue = value === null || value === undefined ? '' : String(value);
+
+  const describedBy = [];
+  if (hint) describedBy.push(`${id}-hint`);
+  describedBy.push(`${id}-error`);
+
+  const common = {
+    id,
+    name: fieldName,
+    class: 'input',
+    required: Boolean(required),
+    disabled: Boolean(disabled),
+    readonly: Boolean(readonly),
+    'aria-describedby': describedBy.join(' '),
+    'aria-invalid': error ? 'true' : 'false',
+  };
+
+  let control;
+  if (controlType === 'select') {
+    control = el('select', { ...common, autocomplete, value: stringValue }, buildOptionNodes(choices, placeholder));
+  } else if (controlType === 'textarea') {
+    control = el('textarea', {
+      ...common,
+      placeholder,
+      autocomplete,
+      maxlength,
+      minlength,
+      rows,
+      spellcheck,
+    }, stringValue);
+  } else {
+    const inputType = typeof type === 'string' && type !== 'select' && type !== 'textarea' ? type : 'text';
+    control = el('input', {
+      ...common,
+      type: inputType,
+      placeholder,
+      autocomplete,
+      value: stringValue,
+      min,
+      max,
+      maxlength,
+      minlength,
+      step,
+      inputmode,
+      pattern,
+      spellcheck,
+    });
+  }
+
+  const hasIcon = Boolean(iconName) && controlType === 'input';
+  const labelNode = label
+    ? el('label', { class: 'field-label', for: id }, [
+      el('span', { text: String(label) }),
+      required ? el('span', { class: 'field-req', 'aria-hidden': 'true', text: '*' }) : null,
+    ])
+    : null;
+
+  const controlWrap = el('div', { class: ['field-control', hasIcon ? 'field-control--icon' : ''].filter(Boolean).join(' ') }, [
+    hasIcon ? el('span', { class: 'field-icon', 'aria-hidden': 'true' }, [icon(iconName)]) : null,
+    control,
+  ]);
+
+  const hintNode = hint
+    ? el('p', { class: 'field-hint', id: `${id}-hint`, text: String(hint) })
+    : null;
+
+  const errorNode = el('p', {
+    class: 'field-error',
+    id: `${id}-error`,
+    'data-error-for': fieldName,
+    'aria-live': 'polite',
+    'aria-atomic': 'true',
+    text: error ? String(error) : '',
+  });
+
+  const wrapper = el('div', {
+    class: ['field', error ? 'field--invalid' : '', className].filter(Boolean).join(' '),
+    dataset: { field: fieldName },
+  }, [labelNode, controlWrap, hintNode, errorNode]);
+
+  wrapper.control = control;
+  wrapper.errorEl = errorNode;
+
+  // Clear stale validation messages as soon as the user corrects the field.
+  const clearIfInvalid = () => {
+    if (wrapper.classList.contains('field--invalid')) setFieldError(wrapper, '');
+  };
+  control.addEventListener('input', clearIfInvalid);
+  control.addEventListener('change', clearIfInvalid);
+
+  return wrapper;
+}
+
+/* --------------------------------------------------------------------------
+   Inline validation helpers
+   -------------------------------------------------------------------------- */
+
+/**
+ * Show or clear the inline error of a field() wrapper.
+ */
+export function setFieldError(fieldEl, message = '') {
+  if (!fieldEl) return;
+  const text = message ? String(message) : '';
+  const errorEl = fieldEl.errorEl || qs('.field-error', fieldEl);
+  const control = fieldEl.control || qs('.input', fieldEl);
+  if (errorEl) errorEl.textContent = text;
+  if (control) control.setAttribute('aria-invalid', text ? 'true' : 'false');
+  fieldEl.classList.toggle('field--invalid', Boolean(text));
+}
+
+/**
+ * Clear every inline error inside a form.
+ */
+export function clearFormErrors(formEl) {
+  if (!formEl) return;
+  qsa('.field', formEl).forEach((fieldEl) => setFieldError(fieldEl, ''));
+}
+
+/**
+ * Apply an { fieldName: message } map to matching fields inside a form.
+ * Returns the entries that did not match any field (e.g. { form: '...' }).
+ */
+export function setFormErrors(formEl, errors = {}) {
+  const remaining = { ...(errors || {}) };
+  if (!formEl) return remaining;
+
+  qsa('.field', formEl).forEach((fieldEl) => {
+    const control = fieldEl.control || qs('.input', fieldEl);
+    const key = (control && (control.name || control.id)) || fieldEl.dataset.field;
+    const message = key && Object.prototype.hasOwnProperty.call(remaining, key) ? remaining[key] : '';
+    setFieldError(fieldEl, message || '');
+    if (message) delete remaining[key];
+  });
+
+  return remaining;
+}
