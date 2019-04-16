@@ -472,3 +472,119 @@ export function setFormErrors(formEl, errors = {}) {
 
   return remaining;
 }
+
+/* --------------------------------------------------------------------------
+   Confirmation dialog
+   -------------------------------------------------------------------------- */
+
+/**
+ * Promise-based confirmation modal.
+ * options: { title, message, confirmLabel, cancelLabel, tone: 'danger'|'primary' }
+ * Resolves true when confirmed and false when cancelled, dismissed with
+ * Escape or closed by clicking the backdrop. Focus is trapped inside the
+ * dialog and returned to the previously focused element on close.
+ */
+export function confirmDialog(options = {}) {
+  return new Promise((resolve) => {
+    const {
+      title = 'Are you sure?',
+      message = '',
+      confirmLabel = 'Confirm',
+      cancelLabel = 'Cancel',
+      tone = 'danger',
+    } = options;
+
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    let settled = false;
+
+    const titleId = `confirm-title-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
+    const descId = `${titleId}-desc`;
+
+    const cancelBtn = el('button', {
+      type: 'button',
+      class: 'btn btn-secondary',
+      text: String(cancelLabel),
+    });
+    const confirmBtn = el('button', {
+      type: 'button',
+      class: `btn ${tone === 'danger' ? 'btn-danger' : 'btn-primary'}`,
+      text: String(confirmLabel),
+    });
+
+    const modal = el('div', {
+      class: 'modal',
+      role: 'alertdialog',
+      'aria-modal': 'true',
+      'aria-labelledby': titleId,
+      'aria-describedby': message ? descId : null,
+    }, [
+      el('div', { class: 'modal-icon', 'aria-hidden': 'true' }, [icon(tone === 'danger' ? 'alert' : 'info')]),
+      el('h2', { class: 'modal-title', id: titleId, text: String(title) }),
+      message ? el('p', { class: 'modal-text', id: descId, text: String(message) }) : null,
+      el('div', { class: 'modal-actions' }, [cancelBtn, confirmBtn]),
+    ]);
+
+    const overlay = el('div', {
+      class: 'modal-backdrop',
+      onClick: (event) => {
+        if (event.target === overlay) close(false);
+      },
+    }, [modal]);
+
+    function getFocusable() {
+      return qsa('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])', modal)
+        .filter((node) => !node.disabled && node.getAttribute('aria-hidden') !== 'true');
+    }
+
+    function onKeydown(event) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const items = getFocusable();
+      if (items.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const current = items.indexOf(document.activeElement);
+      let nextIndex;
+      if (event.shiftKey) {
+        nextIndex = current <= 0 ? items.length - 1 : current - 1;
+      } else {
+        nextIndex = current === items.length - 1 || current === -1 ? 0 : current + 1;
+      }
+      event.preventDefault();
+      items[nextIndex].focus();
+    }
+
+    function close(result) {
+      if (settled) return;
+      settled = true;
+      document.removeEventListener('keydown', onKeydown, true);
+      if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus && typeof previousFocus.focus === 'function' && document.contains(previousFocus)) {
+        try {
+          previousFocus.focus({ preventScroll: true });
+        } catch (error) {
+          previousFocus.focus();
+        }
+      }
+      resolve(result);
+    }
+
+    cancelBtn.addEventListener('click', () => close(false));
+    confirmBtn.addEventListener('click', () => close(true));
+
+    document.addEventListener('keydown', onKeydown, true);
+    document.body.style.overflow = 'hidden';
+    document.body.appendChild(overlay);
+
+    // Focus the least destructive option first so Enter never deletes by accident.
+    cancelBtn.focus();
+  });
+}
