@@ -1,0 +1,348 @@
+/* ==========================================================================
+   ImmuneCheck view styles
+   Auth screens, family members, vaccination records and record forms.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Auth screens (login and sign-up)
+   -------------------------------------------------------------------------- */
+
+.view--auth {
+  padding-bottom: 28px;
+  background: var(--bg);
+}
+
+.auth-hero {
+  position: relative;
+  padding: calc(38px + var(--safe-top)) 22px 42px;
+  overflow: hidden;
+  border-radius: 0 0 30px 30px;
+  background: linear-gradient(160deg, #78c6e8 0%, #5eb5df 46%, #47a7d7 100%);
+  color: #0b2837;
+  text-align: center;
+}
+
+.auth-hero::before,
+.auth-hero::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.auth-hero::before {
+  top: -120px;
+  right: -70px;
+  width: 220px;
+  height: 220px;
+  background: rgba(255, 255, 255, 0.20);
+}
+
+.auth-hero::after {
+  bottom: -96px;
+  left: -64px;
+  width: 180px;
+  height: 180px;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.auth-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.auth-logo-badge {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 14px;
+  padding: 14px 10px;
+  border-radius: 26px;
+  background: #ffffff;
+  box-shadow: 0 12px 26px rgba(12, 44, 58, 0.22);
+}
+
+.auth-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.auth-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #0c3447;
+}
+
+.auth-brand {
+  margin-top: 4px;
+  font-size: 1.95rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: #082330;
+}
+
+.auth-tagline {
+  max-width: 30ch;
+  margin: 8px auto 0;
+  font-size: 0.93rem;
+  line-height: 1.45;
+  color: #0c2f40;
+  font-weight: 500;
+}
+
+.auth-hero--compact {
+  padding: calc(22px + var(--safe-top)) 20px 40px;
+}
+
+.auth-hero--compact .auth-logo-badge {
+  width: 62px;
+  height: 62px;
+  margin-bottom: 10px;
+  padding: 10px 8px;
+  border-radius: 18px;
+}
+
+.auth-hero--compact .auth-brand {
+  font-size: 1.55rem;
+}
+
+.auth-hero--compact .auth-tagline {
+  margin-top: 4px;
+  font-size: 0.89rem;
+}
+
+.auth-hero .auth-back {
+  position: absolute;
+  top: calc(10px + var(--safe-top));
+  left: 10px;
+  z-index: 2;
+  color: #082330;
+}
+
+.auth-hero .auth-back:hover {
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.auth-card {
+  position: relative;
+  z-index: 2;
+  margin: -22px 16px 0;
+  padding: 22px 18px 20px;
+}
+
+.auth-title {
+  font-size: 1.32rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.auth-subtitle {
+  margin-top: 4px;
+  margin-bottom: 16px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.auth-form {
+  gap: 14px;
+}
+
+.auth-form .btn-block {
+  margin-top: 4px;
+}
+
+.auth-alt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.auth-alt .btn-block {
+  width: 100%;
+}
+
+.auth-forgot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: var(--radius-pill);
+  color: var(--primary-strong);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: background-color var(--transition);
+}
+
+.auth-forgot:hover {
+  background: var(--primary-soft);
+}
+
+.auth-note {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #c2e2f2;
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  color: #154c66;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.auth-switch {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.auth-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 14px 16px 0;
+}
+
+.auth-panel {
+  padding: 16px;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.98rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.panel-heading > .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--primary-strong);
+}
+
+.demo-text {
+  margin-top: 6px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.demo-creds {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 10px;
+  margin: 12px 0 14px;
+  font-size: 0.86rem;
+}
+
+.demo-creds dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.demo-creds dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.demo-creds code {
+  display: inline-block;
+  max-width: 100%;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--gray-soft);
+  color: var(--ink);
+  font-size: 0.83rem;
+  overflow-wrap: anywhere;
+}
+
+.learn-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 2px;
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 0.98rem;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.learn-toggle .icon {
+  color: var(--muted);
+  transition: transform var(--transition);
+}
+
+.learn-toggle[aria-expanded="true"] .icon {
+  transform: rotate(180deg);
+}
+
+.learn-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.learn-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.learn-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.learn-list .icon {
+  width: 17px;
+  height: 17px;
+  margin-top: 3px;
+  color: var(--green-ink);
+}
+
+.learn-footnote {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.auth-disclaimer {
+  max-width: 40ch;
+  margin: 16px auto 0;
+  padding: 0 20px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  text-align: center;
+}
