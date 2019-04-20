@@ -499,3 +499,166 @@
   line-height: 1.45;
   text-align: center;
 }
+
+/* --------------------------------------------------------------------------
+   Member vaccination records
+   -------------------------------------------------------------------------- */
+
+.records-summary {
+  margin-top: 2px;
+}
+
+.records-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.record-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.record-list > li {
+  min-width: 0;
+}
+
+.record-row {
+  --row-tone: var(--green);
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: stretch;
+  min-height: 64px;
+  overflow: hidden;
+  border: 1px solid rgba(215, 224, 230, 0.75);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 4px 12px rgba(20, 40, 60, 0.09);
+  text-decoration: none;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.record-row:hover {
+  text-decoration: none;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(20, 40, 60, 0.13);
+}
+
+.record-row:active {
+  transform: scale(0.995);
+}
+
+.record-row--red {
+  --row-tone: var(--red);
+}
+
+.record-row--amber {
+  --row-tone: var(--amber);
+}
+
+.record-row--green {
+  --row-tone: var(--green);
+}
+
+.record-row--gray {
+  --row-tone: #a9b6bf;
+}
+
+.record-bar {
+  display: block;
+  align-self: stretch;
+  background: var(--row-tone);
+}
+
+.record-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 11px 10px 11px 14px;
+}
+
+.record-name {
+  font-size: 1.03rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.record-meta {
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.record-row--red .record-meta {
+  color: #9c221c;
+  font-weight: 600;
+}
+
+.record-row--amber .record-meta {
+  color: var(--amber-ink);
+  font-weight: 600;
+}
+
+.record-row--green .record-meta {
+  color: #3f6b4a;
+}
+
+.record-end {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  padding: 0 13px 0 6px;
+}
+
+.record-chevron {
+  display: inline-flex;
+  color: #55636d;
+}
+
+.record-chevron .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.record-alert {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--red-strong);
+  color: #ffffff;
+  box-shadow: 0 2px 5px rgba(179, 38, 30, 0.3);
+}
+
+.record-alert .icon {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.4;
+}
+
+.records-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.records-hint {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  text-align: center;
+}
