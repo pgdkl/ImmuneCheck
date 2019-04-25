@@ -5,6 +5,7 @@
  */
 
 import { el, qs, clear } from '../ui/dom.js';
+import { icon } from '../ui/icons.js';
 import {
   field,
   notice,
@@ -12,6 +13,7 @@ import {
   clearFormErrors,
 } from '../ui/components.js';
 import { validateLogin } from '../core/validation.js';
+import { DEMO_EMAIL, DEMO_PASSWORD } from '../core/auth.js';
 
 export function renderLogin(ctx) {
   const { actions } = ctx;
@@ -136,6 +138,30 @@ export function renderLogin(ctx) {
     }
   }
 
+  /* ---------- Forgot password ---------- */
+
+  const forgotNote = el('p', {
+    class: 'auth-note',
+    id: 'login-forgot-note',
+    role: 'status',
+    hidden: true,
+    text: "Password reset isn't available in this demo prototype. Use the demo account below, or create a new account with Sign Up.",
+  });
+
+  const forgotBtn = el('button', {
+    type: 'button',
+    class: 'auth-forgot',
+    id: 'login-forgot',
+    'aria-expanded': 'false',
+    'aria-controls': 'login-forgot-note',
+    text: 'Forgot Password?',
+    onClick: () => {
+      const willShow = forgotNote.hidden;
+      forgotNote.hidden = !willShow;
+      forgotBtn.setAttribute('aria-expanded', String(willShow));
+    },
+  });
+
   /* ---------- Card ---------- */
 
   const card = el('div', { class: 'auth-card card' }, [
@@ -145,12 +171,89 @@ export function renderLogin(ctx) {
       text: "Welcome back. Sign in to view your family's vaccination records.",
     }),
     form,
-    el('div', { class: 'auth-alt' }, [signUpBtn]),
+    el('div', { class: 'auth-alt' }, [signUpBtn, forgotBtn, forgotNote]),
   ]);
+
+  /* ---------- Demo account ---------- */
+
+  const demoBtn = el('button', {
+    type: 'button',
+    class: 'btn btn-secondary btn-block',
+    id: 'login-demo',
+    onClick: useDemoAccount,
+  }, [icon('user'), el('span', { text: 'Use demo account' })]);
+
+  function useDemoAccount() {
+    if (busy) return;
+    clearFormErrors(form);
+    setFormAlert('');
+    emailInput.value = DEMO_EMAIL;
+    passwordInput.value = DEMO_PASSWORD;
+    if (typeof form.requestSubmit === 'function') {
+      form.requestSubmit();
+    } else {
+      submitBtn.click();
+    }
+  }
+
+  const demoPanel = el('div', { class: 'card auth-panel demo-card' }, [
+    el('h2', { class: 'panel-heading' }, [
+      icon('info'),
+      el('span', { text: 'Demo account' }),
+    ]),
+    el('p', {
+      class: 'demo-text',
+      text: 'Exploring the prototype? Sign in with the shared demo family and browse its sample records.',
+    }),
+    el('dl', { class: 'demo-creds' }, [
+      el('dt', { text: 'Email' }),
+      el('dd', {}, [el('code', { text: DEMO_EMAIL })]),
+      el('dt', { text: 'Password' }),
+      el('dd', {}, [el('code', { text: DEMO_PASSWORD })]),
+    ]),
+    demoBtn,
+  ]);
+
+  /* ---------- Learn more ---------- */
+
+  const learnPanel = el('div', {
+    class: 'learn-panel',
+    id: 'login-learn-panel',
+    hidden: true,
+  }, [
+    el('p', {
+      text: "ImmuneCheck keeps your family's vaccination records in one place, flags expired and soon-to-expire vaccines, and shows what you may need before travelling.",
+    }),
+    el('ul', { class: 'learn-list' }, [
+      el('li', {}, [icon('check'), el('span', { text: 'Colour-coded records sorted by urgency' })]),
+      el('li', {}, [icon('check'), el('span', { text: 'Travel vaccine checks for each family member' })]),
+      el('li', {}, [icon('check'), el('span', { text: 'Outbreak alerts for your home country' })]),
+    ]),
+    el('p', {
+      class: 'learn-footnote',
+      text: 'This is a student prototype: vaccine data is simplified and nothing here is medical advice. Records are stored only in this browser.',
+    }),
+  ]);
+
+  const learnToggle = el('button', {
+    type: 'button',
+    class: 'learn-toggle',
+    id: 'login-learn-toggle',
+    'aria-expanded': 'false',
+    'aria-controls': 'login-learn-panel',
+    onClick: () => {
+      const willShow = learnPanel.hidden;
+      learnPanel.hidden = !willShow;
+      learnToggle.setAttribute('aria-expanded', String(willShow));
+    },
+  }, [el('span', { text: 'Learn More' }), icon('chevronDown')]);
+
+  const learnCard = el('div', { class: 'card auth-panel learn-card' }, [learnToggle, learnPanel]);
 
   const root = el('section', { class: 'view view--auth auth-view auth-view--login' }, [
     hero,
     card,
+    el('div', { class: 'auth-extra' }, [demoPanel, learnCard]),
     el('p', {
       class: 'auth-disclaimer',
       text: 'Demo prototype for educational use. Your records stay in this browser. Not medical advice.',
