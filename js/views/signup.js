@@ -4,11 +4,21 @@
  * creates an account through ctx.actions.signup.
  */
 
-import { el } from '../ui/dom.js';
-import { field, iconButton } from '../ui/components.js';
+import { el, qs, clear } from '../ui/dom.js';
+import {
+  field,
+  notice,
+  iconButton,
+  setFormErrors,
+  clearFormErrors,
+} from '../ui/components.js';
 import { HOME_COUNTRIES } from '../data/destinations.js';
+import { validateSignup } from '../core/validation.js';
 
 export function renderSignup(ctx) {
+  const { actions } = ctx;
+  let busy = false;
+
   /* ---------- Hero ---------- */
 
   const hero = el('div', { class: 'auth-hero auth-hero--compact' }, [
@@ -32,6 +42,11 @@ export function renderSignup(ctx) {
   /* ---------- Fields ---------- */
 
   const formAlert = el('div', { class: 'form-alert', 'aria-live': 'assertive' });
+
+  function setFormAlert(message) {
+    clear(formAlert);
+    if (message) formAlert.appendChild(notice(message, 'error'));
+  }
 
   const nameField = field({
     id: 'signup-name',
@@ -115,6 +130,7 @@ export function renderSignup(ctx) {
     class: 'form auth-form',
     id: 'signup-form',
     novalidate: true,
+    onSubmit: handleSubmit,
   }, [
     formAlert,
     nameField,
@@ -124,6 +140,59 @@ export function renderSignup(ctx) {
     countryField,
     submitBtn,
   ]);
+
+  function showErrors(errors = {}) {
+    const remaining = setFormErrors(form, errors || {});
+    const unmatched = Object.values(remaining).filter(Boolean);
+    if (unmatched.length > 0) {
+      setFormAlert(unmatched[0]);
+    } else if (!qs('.field--invalid', form)) {
+      setFormAlert('We could not create your account. Please try again.');
+    }
+    const firstInvalid = qs('.field--invalid .input', form);
+    if (firstInvalid) firstInvalid.focus();
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (busy) return;
+
+    clearFormErrors(form);
+    setFormAlert('');
+
+    const payload = {
+      name: nameInput.value.trim(),
+      email: emailInput.value.trim(),
+      password: passwordInput.value,
+      confirmPassword: confirmInput.value,
+      homeCountry: countrySelect.value || 'Canada',
+    };
+
+    const check = validateSignup(payload);
+    if (!check.valid) {
+      showErrors(check.errors || {});
+      return;
+    }
+
+    busy = true;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Creating account…';
+
+    try {
+      const result = await actions.signup(payload);
+      if (result && result.ok) {
+        // The app persists the account, signs the user in and opens #/family.
+        return;
+      }
+      showErrors((result && result.errors) || {});
+    } catch (error) {
+      setFormAlert('Something went wrong while creating your account. Please try again.');
+    } finally {
+      busy = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = submitLabel;
+    }
+  }
 
   /* ---------- Card ---------- */
 
