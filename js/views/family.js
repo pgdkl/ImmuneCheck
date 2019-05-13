@@ -5,7 +5,7 @@
 
 import { el } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
-import { topBar, avatar } from '../ui/components.js';
+import { topBar, avatar, emptyState } from '../ui/components.js';
 import { getMemberSummary } from '../core/records.js';
 import { todayISO, formatDisplayDate } from '../core/dates.js';
 import { NEAR_EXPIRY_DAYS } from '../core/status.js';
@@ -82,18 +82,29 @@ export function renderFamily(ctx) {
     href: '#/add-member',
   }, [icon('plus'), el('span', { text: 'Add New Family Member' })]);
 
-  return el('section', { class: 'view view--family' }, [
-    bar,
-    el('div', { class: 'page-body' }, [
-      lead,
-      list,
-      el('div', { class: 'family-actions' }, [
+  const body = el('div', { class: 'page-body' }, [
+    lead,
+    members.length > 0
+      ? list
+      : emptyState({
+        iconName: 'user',
+        title: 'No family members yet',
+        message: 'Add yourself or someone you care for to start tracking vaccination records.',
+        action: el('a', {
+          class: 'btn btn-primary',
+          href: '#/add-member',
+        }, [icon('plus'), el('span', { text: 'Add New Family Member' })]),
+      }),
+    members.length > 0
+      ? el('div', { class: 'family-actions' }, [
         addBtn,
         el('p', {
           class: 'family-hint',
           text: 'Red cards mark family members with an expired vaccination.',
         }),
-      ]),
-    ]),
+      ])
+      : null,
   ]);
+
+  return el('section', { class: 'view view--family' }, [bar, body]);
 }
