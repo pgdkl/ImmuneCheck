@@ -103,54 +103,83 @@ export function renderRecords(ctx) {
 
   /* ---------- Records list ---------- */
 
+  const displayName = String(member.name || 'this member').trim() || 'this member';
+  const firstName = displayName.split(/\s+/)[0];
+
   const section = sectionHeader('Vaccinations', {
     subtitle: `Ordered by urgency: expired first, then anything expiring within ${NEAR_EXPIRY_DAYS} days.`,
   });
 
-  return el('section', { class: 'view view--records' }, [
-    bar,
-    el('div', { class: 'page-body' }, [
-      summaryGrid,
-      section,
-      el('ul', { class: 'record-list', role: 'list', 'aria-label': `${member.name}'s vaccinations` },
-        entries.map(({ record, vaccine, status }) => {
-          const safeStatus = status || {
-            code: 'unknown',
-            label: 'Unknown',
-            tone: 'gray',
-            daysLeft: null,
-            expiresOn: null,
-          };
-          const tone = VALID_TONES.includes(safeStatus.tone) ? safeStatus.tone : 'gray';
-          const vaccineName = vaccine && vaccine.name ? vaccine.name : 'Unknown vaccine';
-          const detail = describeStatus(safeStatus, record);
-          const isExpired = safeStatus.code === 'expired';
-          const editHref = `#/member/${safeId}/edit/${encodeURIComponent(record.id)}`;
+  const list = el('ul', { class: 'record-list', role: 'list', 'aria-label': `${displayName}'s vaccinations` },
+    entries.map(({ record, vaccine, status }) => {
+      const safeStatus = status || {
+        code: 'unknown',
+        label: 'Unknown',
+        tone: 'gray',
+        daysLeft: null,
+        expiresOn: null,
+      };
+      const tone = VALID_TONES.includes(safeStatus.tone) ? safeStatus.tone : 'gray';
+      const vaccineName = vaccine && vaccine.name ? vaccine.name : 'Unknown vaccine';
+      const detail = describeStatus(safeStatus, record);
+      const isExpired = safeStatus.code === 'expired';
+      const editHref = `#/member/${safeId}/edit/${encodeURIComponent(record.id)}`;
 
-          const endSlot = isExpired
-            ? el('span', { class: 'record-end' }, [
-              el('span', { class: 'record-alert', 'aria-hidden': 'true' }, [icon('alert')]),
-            ])
-            : el('span', { class: 'record-end' }, [
-              el('span', { class: 'record-chevron', 'aria-hidden': 'true' }, [icon('chevronRight')]),
-            ]);
+      const endSlot = isExpired
+        ? el('span', { class: 'record-end' }, [
+          el('span', { class: 'record-alert', 'aria-hidden': 'true' }, [icon('alert')]),
+        ])
+        : el('span', { class: 'record-end' }, [
+          el('span', { class: 'record-chevron', 'aria-hidden': 'true' }, [icon('chevronRight')]),
+        ]);
 
-          const row = el('a', {
-            class: `record-row record-row--${tone}`,
-            href: editHref,
-            'aria-label': `${vaccineName}. ${safeStatus.label || 'Unknown'}. ${detail}. Edit vaccination record.`,
-          }, [
-            el('span', { class: 'record-bar', 'aria-hidden': 'true' }),
-            el('span', { class: 'record-main' }, [
-              el('span', { class: 'record-name', text: vaccineName }),
-              el('span', { class: 'record-meta', text: detail }),
-            ]),
-            endSlot,
-          ]);
+      const row = el('a', {
+        class: `record-row record-row--${tone}`,
+        href: editHref,
+        'aria-label': `${vaccineName}. ${safeStatus.label || 'Unknown'}. ${detail}. Edit vaccination record.`,
+      }, [
+        el('span', { class: 'record-bar', 'aria-hidden': 'true' }),
+        el('span', { class: 'record-main' }, [
+          el('span', { class: 'record-name', text: vaccineName }),
+          el('span', { class: 'record-meta', text: detail }),
+        ]),
+        endSlot,
+      ]);
 
-          return el('li', {}, [row]);
-        })
-      ),
+      return el('li', {}, [row]);
+    })
+  );
+
+  const recordsActions = el('div', { class: 'records-actions' }, [
+    el('a', { class: 'btn btn-secondary btn-block', href: addHref }, [
+      icon('plus'),
+      el('span', { text: `Add vaccination for ${firstName}` }),
     ]),
+    el('p', {
+      class: 'records-hint',
+      text: 'Tap a vaccination to update its date or remove it from the record.',
+    }),
   ]);
+
+  const emptyBlock = emptyState({
+    iconName: 'shield',
+    title: 'No vaccinations recorded yet',
+    message: `Add ${firstName}'s first vaccination to start tracking expiry dates and travel requirements.`,
+    action: el('a', { class: 'btn btn-primary', href: addHref }, [
+      icon('plus'),
+      el('span', { text: 'Add vaccination' }),
+    ]),
+  });
+
+  const body = el('div', { class: 'page-body' }, entries.length > 0
+    ? [summaryGrid, section, list, recordsActions]
+    : [
+      emptyBlock,
+      el('p', {
+        class: 'records-hint',
+        text: 'Vaccination records are stored privately on this device.',
+      }),
+    ]);
+
+  return el('section', { class: 'view view--records' }, [bar, body]);
 }
