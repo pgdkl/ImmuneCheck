@@ -3,7 +3,7 @@
  * Routes: #/member/:id/add and #/member/:id/edit/:recordId
  */
 
-import { el } from '../ui/dom.js';
+import { el, clear } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import {
   topBar,
@@ -12,8 +12,9 @@ import {
   field,
   emptyState,
 } from '../ui/components.js';
-import { VACCINES } from '../data/vaccines.js';
-import { todayISO } from '../core/dates.js';
+import { VACCINES, getVaccine } from '../data/vaccines.js';
+import { todayISO, formatDisplayDate } from '../core/dates.js';
+import { getRecordStatus } from '../core/status.js';
 
 const CATEGORY_GROUPS = [
   { id: 'routine', label: 'Routine vaccinations' },
@@ -39,6 +40,19 @@ function buildVaccineOptions() {
   if (others.length > 0) groups.push({ group: 'Other', options: others });
 
   return groups;
+}
+
+function formatValidity(months) {
+  if (months === null || months === undefined) return 'no expiry tracked';
+  if (months % 12 === 0) {
+    const years = months / 12;
+    return `${years} year${years === 1 ? '' : 's'}`;
+  }
+  return `${months} month${months === 1 ? '' : 's'}`;
+}
+
+function pluralDays(count) {
+  return `${count} day${count === 1 ? '' : 's'}`;
 }
 
 function renderMissingScreen(title, heading, message, linkHref, linkLabel, backHref, backLabel) {
@@ -163,6 +177,143 @@ export function renderAddVaccination(ctx) {
   const dateInput = dateField.control;
   const notesInput = notesField.control;
 
+  /* ---------- Live expiry preview ---------- */
+
+  const preview = el('div', {
+    class: 'vaccine-preview',
+    role: 'status',
+    'aria-live': 'polite',
+    'aria-atomic': 'true',
+  });
+
+  function renderPreview({ tone = 'gray', iconName = 'info', title, text }) {
+    const toneClass = tone === 'gray' ? '' : `vaccine-preview--${tone}`;
+    preview.className = ['vaccine-preview', toneClass].filter(Boolean).join(' ');
+    clear(preview);
+    preview.appendChild(el('span', { class: 'vaccine-preview-icon', 'aria-hidden': 'true' }, [icon(iconName)]));
+    preview.appendChild(el('div', { class: 'vaccine-preview-body' }, [
+      el('span', { class: 'vaccine-preview-title', text: title }),
+      el('span', { class: 'vaccine-preview-text', text }),
+    ]));
+  }
+
+  function updatePreview() {
+    const vaccineId = vaccineSelect.value;
+    const dateValue = dateInput.value;
+    const dateComplete = /^\d{4}-\d{2}-\d{2}$/.test(dateValue);
+
+    if (!vaccineId) {
+      renderPreview({
+        tone: 'gray',
+        iconName: 'info',
+        title: 'Expiry preview',
+        text: 'Choose a vaccine to see how long it protects you.',
+      });
+      return;
+    }
+
+    const vaccine = getVaccine(vaccineId);
+    if (!vaccine) {
+      renderPreview({
+        tone: 'gray',
+        iconName: 'info',
+        title: 'Expiry preview',
+        text: 'Select a vaccine from the list to see its expiry information.',
+      });
+      return;
+    }
+
+    const validity = vaccine.validityMonths;
+    if (validity === null || validity === undefined) {
+      renderPreview({
+        tone: dateComplete ? 'green' : 'gray',
+        iconName: dateComplete ? 'shield' : 'info',
+        title: `${vaccine.name} · no expiry tracked`,
+        text: dateComplete
+          ? 'This vaccine does not need routine boosters, so no expiry date is tracked.'
+          : 'Enter the date administered to confirm this vaccination is up to date.',
+      });
+      return;
+    }
+
+    if (!dateValue) {
+      renderPreview({
+        tone: 'gray',
+        iconName: 'clock',
+        title: `${vaccine.name} · protects for ${formatValidity(validity)}`,
+        text: 'Enter the date administered to preview when this vaccination expires.',
+      });
+      return;
+    }
+
+    if (!dateComplete) {
+      renderPreview({
+        tone: 'gray',
+        iconName: 'info',
+        title: 'Expiry preview',
+        text: 'Enter a complete date (YYYY-MM-DD) to preview the expiry date.',
+      });
+      return;
+    }
+
+    const status = getRecordStatus({ vaccineId, administeredOn: dateValue }, today);
+    if (!status || status.code === 'unknown') {
+      renderPreview({
+        tone: 'gray',
+        iconName: 'info',
+        title: 'Expiry preview',
+        text: 'That date does not look right. Check the date administered.',
+      });
+      return;
+    }
+
+    const expiresOn = status.expiresOn ? formatDisplayDate(status.expiresOn) : '';
+    const daysLeft = typeof status.daysLeft === 'number' ? status.daysLeft : null;
+
+    if (status.code === 'expired') {
+      const ago = daysLeft !== null ? ` (${pluralDays(Math.abs(daysLeft))} ago)` : '';
+      renderPreview({
+        tone: 'red',
+        iconName: 'alert',
+        title: 'Expired',
+        text: expiresOn
+          ? `Expired on ${expiresOn}${ago}. Consider a booster and check travel requirements.`
+          : 'This vaccination is already expired.',
+      });
+      return;
+    }
+
+    if (status.code === 'soon') {
+      let when = '';
+      if (daysLeft === 0) when = ' (today)';
+      else if (daysLeft === 1) when = ' (tomorrow)';
+      else if (daysLeft !== null) when = ` (${pluralDays(daysLeft)} left)`;
+      renderPreview({
+        tone: 'amber',
+        iconName: 'clock',
+        title: 'Expires soon',
+        text: expiresOn
+          ? `Expires on ${expiresOn}${when}. Book a booster if you need it for travel or work.`
+          : 'This vaccination expires soon.',
+      });
+      return;
+    }
+
+    renderPreview({
+      tone: 'green',
+      iconName: 'shield',
+      title: 'Up to date',
+      text: expiresOn
+        ? `Valid until ${expiresOn}${daysLeft !== null ? ` (${pluralDays(daysLeft)})` : ''}.`
+        : 'This vaccination is up to date.',
+    });
+  }
+
+  vaccineSelect.addEventListener('change', updatePreview);
+  dateInput.addEventListener('change', updatePreview);
+  dateInput.addEventListener('input', updatePreview);
+  updatePreview();
+
   const submitLabel = isEdit ? 'Save Changes' : 'Save Vaccination';
   const submitBtn = el('button', {
     type: 'submit',
@@ -184,6 +335,7 @@ export function renderAddVaccination(ctx) {
   }, [
     vaccineField,
     dateField,
+    preview,
     notesField,
     el('div', { class: 'form-actions' }, [submitBtn, cancelLink]),
   ]);
