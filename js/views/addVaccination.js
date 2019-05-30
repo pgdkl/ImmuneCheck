@@ -3,18 +3,22 @@
  * Routes: #/member/:id/add and #/member/:id/edit/:recordId
  */
 
-import { el, clear } from '../ui/dom.js';
+import { el, qs, clear } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import {
   topBar,
   avatar,
   iconButton,
   field,
+  notice,
   emptyState,
+  setFormErrors,
+  clearFormErrors,
 } from '../ui/components.js';
 import { VACCINES, getVaccine } from '../data/vaccines.js';
 import { todayISO, formatDisplayDate } from '../core/dates.js';
 import { getRecordStatus } from '../core/status.js';
+import { validateVaccinationInput } from '../core/validation.js';
 
 const CATEGORY_GROUPS = [
   { id: 'routine', label: 'Routine vaccinations' },
@@ -73,7 +77,8 @@ function renderMissingScreen(title, heading, message, linkHref, linkLabel, backH
 }
 
 export function renderAddVaccination(ctx) {
-  const { user, params } = ctx;
+  const { user, params, actions } = ctx;
+  let busy = false;
   const members = Array.isArray(user && user.members) ? user.members : [];
   const memberId = params && params.id;
   const member = members.find((item) => item.id === memberId) || ctx.activeMember || null;
@@ -328,11 +333,79 @@ export function renderAddVaccination(ctx) {
     text: 'Cancel',
   });
 
+  /* ---------- Submit handling ---------- */
+
+  const formAlert = el('div', { class: 'form-alert', 'aria-live': 'assertive' });
+
+  function setFormAlert(message) {
+    clear(formAlert);
+    if (message) formAlert.appendChild(notice(message, 'error'));
+  }
+
+  function showErrors(errors = {}) {
+    const remaining = setFormErrors(form, errors || {});
+    const unmatched = Object.values(remaining).filter(Boolean);
+    if (unmatched.length > 0) {
+      setFormAlert(unmatched[0]);
+    } else if (!qs('.field--invalid', form)) {
+      setFormAlert('We could not save this vaccination. Please try again.');
+    }
+    const firstInvalid = qs('.field--invalid .input', form);
+    if (firstInvalid) firstInvalid.focus();
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (busy) return;
+
+    clearFormErrors(form);
+    setFormAlert('');
+
+    const payload = {
+      vaccineId: vaccineSelect.value,
+      administeredOn: dateInput.value,
+      notes: notesInput.value.trim(),
+    };
+
+    const check = validateVaccinationInput(
+      { vaccineId: payload.vaccineId, administeredOn: payload.administeredOn },
+      today
+    );
+    if (!check.valid) {
+      showErrors(check.errors || {});
+      return;
+    }
+
+    busy = true;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Saving…';
+
+    try {
+      const result = isEdit
+        ? await actions.updateVaccination(member.id, recordId, payload)
+        : await actions.addVaccination(member.id, payload);
+      if (result && result.ok) {
+        actions.toast(isEdit ? 'Vaccination updated.' : 'Vaccination added.', 'success');
+        ctx.navigate(memberHref);
+        return;
+      }
+      showErrors((result && result.errors) || {});
+    } catch (error) {
+      setFormAlert('Something went wrong while saving. Please try again.');
+    } finally {
+      busy = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = submitLabel;
+    }
+  }
+
   const form = el('form', {
     class: 'form card form-card',
     id: 'vaccination-form',
     novalidate: true,
+    onSubmit: handleSubmit,
   }, [
+    formAlert,
     vaccineField,
     dateField,
     preview,
