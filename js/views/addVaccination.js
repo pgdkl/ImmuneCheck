@@ -14,6 +14,7 @@ import {
   emptyState,
   setFormErrors,
   clearFormErrors,
+  confirmDialog,
 } from '../ui/components.js';
 import { VACCINES, getVaccine } from '../data/vaccines.js';
 import { todayISO, formatDisplayDate } from '../core/dates.js';
@@ -413,8 +414,72 @@ export function renderAddVaccination(ctx) {
     el('div', { class: 'form-actions' }, [submitBtn, cancelLink]),
   ]);
 
+  /* ---------- Delete (edit mode only) ---------- */
+
+  let dangerZone = null;
+  if (isEdit) {
+    const existingVaccine = getVaccine(existing.vaccineId);
+    const deleteBtn = el('button', {
+      type: 'button',
+      class: 'btn btn-outline-danger btn-block',
+      id: 'vaccination-delete',
+    }, [icon('trash'), el('span', { text: 'Delete Vaccination' })]);
+
+    deleteBtn.addEventListener('click', async () => {
+      if (busy) return;
+
+      const vaccineName = existingVaccine && existingVaccine.name
+        ? existingVaccine.name
+        : 'This vaccination';
+      const givenOn = existing.administeredOn
+        ? ` given on ${formatDisplayDate(existing.administeredOn)}`
+        : '';
+
+      const confirmed = await confirmDialog({
+        title: 'Delete this vaccination?',
+        message: `${vaccineName}${givenOn} will be permanently removed from ${member.name}'s record. This cannot be undone.`,
+        confirmLabel: 'Delete',
+        cancelLabel: 'Keep it',
+        tone: 'danger',
+      });
+      if (!confirmed) return;
+
+      busy = true;
+      deleteBtn.disabled = true;
+      setFormAlert('');
+
+      try {
+        const result = await actions.removeVaccination(member.id, recordId);
+        if (result && result.ok === false) {
+          setFormAlert((result && result.error) || 'We could not delete this vaccination. Please try again.');
+          deleteBtn.disabled = false;
+          return;
+        }
+        actions.toast('Vaccination removed.', 'success');
+        ctx.navigate(memberHref);
+      } catch (error) {
+        setFormAlert('Something went wrong while deleting. Please try again.');
+        deleteBtn.disabled = false;
+      } finally {
+        busy = false;
+      }
+    });
+
+    dangerZone = el('div', { class: 'card danger-zone' }, [
+      el('h2', { class: 'danger-title' }, [
+        icon('alert'),
+        el('span', { text: 'Delete this record' }),
+      ]),
+      el('p', {
+        class: 'danger-text',
+        text: "Removing a vaccination deletes it permanently from this family member's record. This cannot be undone.",
+      }),
+      deleteBtn,
+    ]);
+  }
+
   return el('section', { class: 'view view--form' }, [
     bar,
-    el('div', { class: 'page-body' }, [intro, form]),
+    el('div', { class: 'page-body' }, [intro, form, dangerZone]),
   ]);
 }
