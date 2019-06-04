@@ -857,6 +857,11 @@
   background: var(--primary-tint);
 }
 
+.member-preview-avatar {
+  display: inline-flex;
+  flex: none;
+}
+
 .member-preview-main {
   min-width: 0;
 }
