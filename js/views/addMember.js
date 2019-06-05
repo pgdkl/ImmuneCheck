@@ -4,14 +4,18 @@
  * vaccination record on success.
  */
 
-import { el, clear } from '../ui/dom.js';
+import { el, qs, clear } from '../ui/dom.js';
 import {
   topBar,
   avatar,
   iconButton,
   field,
+  notice,
+  setFormErrors,
+  clearFormErrors,
 } from '../ui/components.js';
 import { RELATIONSHIPS, MEMBER_COLORS } from '../core/records.js';
+import { validateMemberInput } from '../core/validation.js';
 
 const FALLBACK_COLORS = ['#5eb5df', '#f6a04d', '#8e7dff', '#3fbf8f', '#ef6f9b', '#4d8fd6'];
 
@@ -27,7 +31,8 @@ function nextMemberColor(members) {
 }
 
 export function renderAddMember(ctx) {
-  const { user } = ctx;
+  const { user, actions } = ctx;
+  let busy = false;
   const members = Array.isArray(user && user.members) ? user.members : [];
   const previewColor = nextMemberColor(members);
 
@@ -111,6 +116,13 @@ export function renderAddMember(ctx) {
 
   /* ---------- Form ---------- */
 
+  const formAlert = el('div', { class: 'form-alert', 'aria-live': 'assertive' });
+
+  function setFormAlert(message) {
+    clear(formAlert);
+    if (message) formAlert.appendChild(notice(message, 'error'));
+  }
+
   const submitLabel = 'Save Family Member';
   const submitBtn = el('button', {
     type: 'submit',
@@ -125,11 +137,64 @@ export function renderAddMember(ctx) {
     text: 'Cancel',
   });
 
+  function showErrors(errors = {}) {
+    const remaining = setFormErrors(form, errors || {});
+    const unmatched = Object.values(remaining).filter(Boolean);
+    if (unmatched.length > 0) {
+      setFormAlert(unmatched[0]);
+    } else if (!qs('.field--invalid', form)) {
+      setFormAlert('We could not add this family member. Please try again.');
+    }
+    const firstInvalid = qs('.field--invalid .input', form);
+    if (firstInvalid) firstInvalid.focus();
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (busy) return;
+
+    clearFormErrors(form);
+    setFormAlert('');
+
+    const payload = {
+      name: nameInput.value.trim(),
+      relationship: relationshipSelect.value,
+    };
+
+    const check = validateMemberInput(payload);
+    if (!check.valid) {
+      showErrors(check.errors || {});
+      return;
+    }
+
+    busy = true;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Saving…';
+
+    try {
+      const result = await actions.addMember(payload);
+      if (result && result.ok && result.member) {
+        actions.toast(`${result.member.name} was added to your family.`, 'success');
+        ctx.navigate(`/member/${encodeURIComponent(result.member.id)}`);
+        return;
+      }
+      showErrors((result && result.errors) || (result && result.error ? { form: result.error } : {}));
+    } catch (error) {
+      setFormAlert('Something went wrong while saving. Please try again.');
+    } finally {
+      busy = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = submitLabel;
+    }
+  }
+
   const form = el('form', {
     class: 'form card form-card',
     id: 'member-form',
     novalidate: true,
+    onSubmit: handleSubmit,
   }, [
+    formAlert,
     preview,
     nameField,
     relationshipField,
