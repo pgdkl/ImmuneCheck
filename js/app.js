@@ -11,6 +11,19 @@ import { createStore } from './core/store.js';
 import { el, clear } from './ui/dom.js';
 import { icon } from './ui/icons.js';
 
+import { renderLogin } from './views/login.js';
+import { renderSignup } from './views/signup.js';
+import { renderFamily } from './views/family.js';
+import { renderRecords } from './views/records.js';
+import { renderAddVaccination } from './views/addVaccination.js';
+import { renderAddMember } from './views/addMember.js';
+import { renderTravel } from './views/travel.js';
+import { renderDestination } from './views/destination.js';
+import { renderMap } from './views/map.js';
+import { renderAlerts } from './views/alerts.js';
+import { renderProfile } from './views/profile.js';
+import { renderSchedule } from './views/schedule.js';
+
 const DEFAULT_DOCUMENT_TITLE = 'ImmuneCheck — Vaccination Records & Travel Health';
 const TOAST_DURATION = { info: 3400, success: 3400, error: 5200 };
 
@@ -127,3 +140,281 @@ function registerServiceWorker() {
     /* Service workers are an optional enhancement; ignore registration failures. */
   }
 }
+
+/* --------------------------------------------------------------------------
+   Hash routing
+   -------------------------------------------------------------------------- */
+
+const ROUTES = [
+  { name: 'login', pattern: ['login'], view: renderLogin, access: 'guest', nav: null, title: () => 'Sign In' },
+  { name: 'signup', pattern: ['signup'], view: renderSignup, access: 'guest', nav: null, title: () => 'Sign Up' },
+  { name: 'family', pattern: ['family'], view: renderFamily, access: 'user', nav: 'family', title: () => 'My Records' },
+  {
+    name: 'records',
+    pattern: ['member', ':id'],
+    view: renderRecords,
+    access: 'user',
+    member: true,
+    nav: 'family',
+    title: (ctx) => (ctx.activeMember ? `${ctx.activeMember.name}'s Vaccinations` : 'Vaccinations'),
+  },
+  { name: 'addVaccination', pattern: ['member', ':id', 'add'], view: renderAddVaccination, access: 'user', member: true, nav: 'family', title: () => 'Add Vaccination' },
+  { name: 'editVaccination', pattern: ['member', ':id', 'edit', ':recordId'], view: renderAddVaccination, access: 'user', member: true, nav: 'family', title: () => 'Edit Vaccination' },
+  { name: 'addMember', pattern: ['add-member'], view: renderAddMember, access: 'user', nav: 'family', title: () => 'Add Family Member' },
+  { name: 'travel', pattern: ['travel'], view: renderTravel, access: 'user', nav: 'travel', title: () => 'Travel' },
+  { name: 'destination', pattern: ['travel', ':destinationId'], view: renderDestination, access: 'user', nav: 'travel', title: () => 'Destination' },
+  { name: 'map', pattern: ['map'], view: renderMap, access: 'user', nav: 'map', title: () => 'Outbreak Map' },
+  { name: 'alerts', pattern: ['alerts'], view: renderAlerts, access: 'user', nav: 'alerts', title: () => 'Alerts' },
+  { name: 'profile', pattern: ['profile'], view: renderProfile, access: 'user', nav: 'profile', title: () => 'Profile & Settings' },
+  { name: 'schedule', pattern: ['schedule'], view: renderSchedule, access: 'user', nav: 'profile', title: () => 'Routine Schedule' },
+];
+
+function normalizeHash(path) {
+  let value = String(path === null || path === undefined ? '' : path).trim();
+  if (!value) return '#/';
+  if (value.startsWith('#')) value = value.slice(1);
+  if (!value.startsWith('/')) value = `/${value}`;
+  return `#${value}`;
+}
+
+function currentHash() {
+  return window.location.hash || '';
+}
+
+function parseHash() {
+  let raw = currentHash();
+  if (raw.startsWith('#')) raw = raw.slice(1);
+  if (!raw.startsWith('/')) raw = `/${raw}`;
+
+  const queryIndex = raw.indexOf('?');
+  const pathPart = queryIndex >= 0 ? raw.slice(0, queryIndex) : raw;
+  const queryPart = queryIndex >= 0 ? raw.slice(queryIndex + 1) : '';
+
+  const segments = pathPart
+    .split('/')
+    .filter(Boolean)
+    .map((segment) => {
+      try {
+        return decodeURIComponent(segment);
+      } catch (error) {
+        return segment;
+      }
+    });
+
+  return { path: `/${segments.join('/')}`, segments, query: new URLSearchParams(queryPart) };
+}
+
+function matchRoute(segments) {
+  for (const route of ROUTES) {
+    if (route.pattern.length !== segments.length) continue;
+    const params = {};
+    let matched = true;
+    for (let index = 0; index < route.pattern.length; index += 1) {
+      const part = route.pattern[index];
+      if (part.startsWith(':')) {
+        params[part.slice(1)] = segments[index];
+      } else if (part !== segments[index]) {
+        matched = false;
+        break;
+      }
+    }
+    if (matched) return { route, params };
+  }
+  return null;
+}
+
+/**
+ * Make sure state.activeMemberId points at a member of the signed-in user.
+ * Falls back to the first member and persists the repair.
+ */
+function ensureActiveMember() {
+  const user = store.getCurrentUser(state);
+  if (!user) return null;
+
+  const members = Array.isArray(user.members) ? user.members : [];
+  let member = store.getMemberById(user, state.activeMemberId);
+
+  if (!member && members.length > 0) {
+    member = members[0];
+    if (state.activeMemberId !== member.id) {
+      state.activeMemberId = member.id;
+      store.save(state);
+    }
+  } else if (!member && state.activeMemberId !== null) {
+    state.activeMemberId = null;
+    store.save(state);
+  }
+
+  return member || null;
+}
+
+/* Replace the current history entry (used by guards) and re-render. */
+function setHash(path) {
+  const target = normalizeHash(path);
+  if (currentHash() === target) {
+    render();
+    return;
+  }
+  try {
+    window.history.replaceState(null, '', target);
+  } catch (error) {
+    window.location.hash = target;
+    return;
+  }
+  render();
+}
+
+/**
+ * Navigate to a route. Accepts '#/family' or '/family'. Adds a history entry
+ * and lets the hashchange listener render; if already there, re-renders.
+ */
+function navigate(path) {
+  const target = normalizeHash(path);
+  if (currentHash() === target) {
+    render();
+    return target;
+  }
+  window.location.hash = target;
+  return target;
+}
+
+/* --------------------------------------------------------------------------
+   Actions (exposed to views as ctx.actions)
+   -------------------------------------------------------------------------- */
+
+const actions = {
+  toast,
+};
+
+/* --------------------------------------------------------------------------
+   Rendering
+   -------------------------------------------------------------------------- */
+
+function buildErrorScreen(user) {
+  return el('section', { class: 'view' }, [
+    el('div', { class: 'view-error', role: 'alert' }, [
+      el('div', { class: 'view-error-icon', 'aria-hidden': 'true' }, [icon('alert')]),
+      el('h1', { class: 'view-error-title', text: 'Something went wrong' }),
+      el('p', {
+        class: 'view-error-text',
+        text: 'This screen could not be loaded. Your saved records are safe on this device.',
+      }),
+      el('a', {
+        class: 'btn btn-primary',
+        href: user ? '#/family' : '#/login',
+        text: user ? 'Back to My Records' : 'Go to sign in',
+      }),
+    ]),
+  ]);
+}
+
+function render() {
+  const { segments, query } = parseHash();
+  const user = store.getCurrentUser(state);
+  const matched = matchRoute(segments);
+
+  if (!matched) {
+    setHash(user ? '/family' : '/login');
+    return;
+  }
+
+  const { route } = matched;
+  const params = { ...matched.params };
+  // Destination detail views can read either param name.
+  if (route.name === 'destination' && params.id === undefined) {
+    params.id = params.destinationId;
+  }
+
+  // Auth guards
+  if (route.access === 'guest' && user) {
+    setHash('/family');
+    return;
+  }
+  if (route.access === 'user' && !user) {
+    setHash('/login');
+    return;
+  }
+
+  // Member and record guards
+  let activeMember = null;
+  if (user) {
+    if (route.member) {
+      const member = store.getMemberById(user, params.id);
+      if (!member) {
+        setHash('/family');
+        return;
+      }
+      if (state.activeMemberId !== member.id) {
+        state.activeMemberId = member.id;
+        store.save(state);
+      }
+      if (route.name === 'editVaccination') {
+        const hasRecord = Array.isArray(member.records)
+          && member.records.some((record) => record.id === params.recordId);
+        if (!hasRecord) {
+          setHash(`/member/${encodeURIComponent(member.id)}`);
+          return;
+        }
+      }
+      activeMember = member;
+    } else {
+      activeMember = ensureActiveMember();
+    }
+  }
+
+  const ctx = {
+    state,
+    user,
+    activeMember,
+    params,
+    query,
+    actions,
+    navigate,
+  };
+
+  const titleText = typeof route.title === 'function' ? route.title(ctx) : '';
+  document.title = titleText ? `${titleText} · ImmuneCheck` : DEFAULT_DOCUMENT_TITLE;
+
+  let viewNode;
+  try {
+    viewNode = route.view(ctx);
+    if (!(viewNode instanceof Node)) {
+      throw new Error(`View "${route.name}" did not return a DOM node.`);
+    }
+  } catch (error) {
+    console.error(`Failed to render view "${route.name}":`, error);
+    viewNode = buildErrorScreen(user);
+  }
+
+  clear(viewRoot);
+  viewRoot.appendChild(viewNode);
+
+  if (user && viewNode.nodeType === 1) {
+    viewNode.classList.add('view--with-nav');
+  }
+
+  window.scrollTo(0, 0);
+  try {
+    viewRoot.focus({ preventScroll: true });
+  } catch (error) {
+    /* Older browsers without focus options still work. */
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Boot
+   -------------------------------------------------------------------------- */
+
+let booted = false;
+
+function init() {
+  if (booted) return;
+  booted = true;
+  mountShell();
+  updateOfflineBanner();
+  window.addEventListener('hashchange', render);
+  registerServiceWorker();
+  render();
+}
+
+init();
