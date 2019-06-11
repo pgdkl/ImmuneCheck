@@ -8,6 +8,15 @@
  */
 
 import { createStore } from './core/store.js';
+import {
+  createUser,
+  authenticateUser,
+  normalizeEmail,
+} from './core/auth.js';
+import {
+  validateLogin,
+  validateSignup,
+} from './core/validation.js';
 import { el, clear } from './ui/dom.js';
 import { icon } from './ui/icons.js';
 
@@ -282,7 +291,128 @@ function navigate(path) {
    Actions (exposed to views as ctx.actions)
    -------------------------------------------------------------------------- */
 
+function firstError(errors, fallback) {
+  if (errors && typeof errors === 'object') {
+    const messages = Object.values(errors).filter((value) => typeof value === 'string' && value.trim());
+    if (messages.length > 0) return messages[0];
+  }
+  return fallback;
+}
+
+function cleanString(value) {
+  return String(value === null || value === undefined ? '' : value);
+}
+
+function firstNameOf(name) {
+  return cleanString(name).trim().split(/\s+/)[0] || '';
+}
+
 const actions = {
+  async login(email, password) {
+    const input = {
+      email: cleanString(email).trim(),
+      password: cleanString(password),
+    };
+
+    const check = validateLogin(input);
+    if (!check || !check.valid) {
+      return {
+        ok: false,
+        error: firstError(check && check.errors, 'Please check your email and password.'),
+      };
+    }
+
+    let user = null;
+    try {
+      user = await authenticateUser(
+        Array.isArray(state.users) ? state.users : [],
+        input.email,
+        input.password
+      );
+    } catch (error) {
+      console.error('Sign in failed:', error);
+      return { ok: false, error: 'We could not sign you in right now. Please try again.' };
+    }
+
+    if (!user) {
+      return {
+        ok: false,
+        error: 'Incorrect email or password. Try the demo account if you are exploring the prototype.',
+      };
+    }
+
+    state.session = { userId: user.id };
+    const members = Array.isArray(user.members) ? user.members : [];
+    state.activeMemberId = members[0] ? members[0].id : null;
+    store.save(state);
+
+    const firstName = firstNameOf(user.name);
+    toast(firstName ? `Welcome back, ${firstName}!` : 'Welcome back!', 'success');
+    navigate('/family');
+    return { ok: true };
+  },
+
+  logout() {
+    state.session = null;
+    state.activeMemberId = null;
+    store.save(state);
+    toast('You have been signed out.', 'info');
+    navigate('/login');
+    return { ok: true };
+  },
+
+  async signup(input = {}) {
+    const data = input && typeof input === 'object' ? input : {};
+    const name = cleanString(data.name).trim();
+    const email = cleanString(data.email).trim();
+    const password = cleanString(data.password);
+    const confirmPassword = cleanString(data.confirmPassword);
+    const homeCountry = cleanString(data.homeCountry).trim() || 'Canada';
+
+    const check = validateSignup({ name, email, password, confirmPassword });
+    const errors = { ...((check && check.errors) || {}) };
+
+    if (!errors.email) {
+      const normalized = normalizeEmail(email);
+      const taken = (Array.isArray(state.users) ? state.users : [])
+        .some((user) => normalizeEmail(user.email) === normalized);
+      if (taken) {
+        errors.email = 'An account with this email already exists. Try signing in instead.';
+      }
+    }
+
+    if (Object.keys(errors).length > 0) {
+      return { ok: false, errors };
+    }
+
+    let user;
+    try {
+      user = await createUser({
+        name,
+        email: normalizeEmail(email),
+        password,
+        homeCountry,
+      });
+    } catch (error) {
+      console.error('Account creation failed:', error);
+      return {
+        ok: false,
+        errors: { form: 'We could not create your account right now. Please try again.' },
+      };
+    }
+
+    state.users = [...(Array.isArray(state.users) ? state.users : []), user];
+    state.session = { userId: user.id };
+    const members = Array.isArray(user.members) ? user.members : [];
+    state.activeMemberId = members[0] ? members[0].id : null;
+    store.save(state);
+
+    const firstName = firstNameOf(user.name);
+    toast(firstName ? `Welcome to ImmuneCheck, ${firstName}!` : 'Welcome to ImmuneCheck!', 'success');
+    navigate('/family');
+    return { ok: true };
+  },
+
   toast,
 };
 
