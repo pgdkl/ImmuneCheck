@@ -14,9 +14,19 @@ import {
   normalizeEmail,
 } from './core/auth.js';
 import {
+  MEMBER_COLORS,
+  createMember,
+  addRecord,
+  updateRecord,
+  removeRecord,
+} from './core/records.js';
+import {
   validateLogin,
   validateSignup,
+  validateMemberInput,
+  validateVaccinationInput,
 } from './core/validation.js';
+import { todayISO } from './core/dates.js';
 import { el, clear } from './ui/dom.js';
 import { icon } from './ui/icons.js';
 
@@ -307,6 +317,24 @@ function firstNameOf(name) {
   return cleanString(name).trim().split(/\s+/)[0] || '';
 }
 
+const FALLBACK_MEMBER_COLORS = ['#5eb5df', '#f6a04d', '#8e7dff', '#3fbf8f', '#ef6f9b', '#4d8fd6'];
+
+function pickMemberColor(members) {
+  const palette = Array.isArray(MEMBER_COLORS) && MEMBER_COLORS.length > 0
+    ? MEMBER_COLORS
+    : FALLBACK_MEMBER_COLORS;
+  const list = Array.isArray(members) ? members : [];
+  const used = new Set(list.map((member) => cleanString(member && member.color).toLowerCase()));
+  const free = palette.find((color) => !used.has(String(color).toLowerCase()));
+  if (free) return free;
+  return palette[list.length % palette.length];
+}
+
+function replaceMember(user, updatedMember) {
+  user.members = (Array.isArray(user.members) ? user.members : [])
+    .map((member) => (member.id === updatedMember.id ? updatedMember : member));
+}
+
 const actions = {
   async login(email, password) {
     const input = {
@@ -410,6 +438,188 @@ const actions = {
     const firstName = firstNameOf(user.name);
     toast(firstName ? `Welcome to ImmuneCheck, ${firstName}!` : 'Welcome to ImmuneCheck!', 'success');
     navigate('/family');
+    return { ok: true };
+  },
+
+  selectMember(memberId) {
+    const user = store.getCurrentUser(state);
+    if (!user) return { ok: false, error: 'Please sign in first.' };
+    const member = store.getMemberById(user, memberId);
+    if (!member) return { ok: false, error: 'That family member could not be found.' };
+
+    state.activeMemberId = member.id;
+    store.save(state);
+    navigate(`/member/${encodeURIComponent(member.id)}`);
+    return { ok: true, member };
+  },
+
+  addMember(input = {}) {
+    const user = store.getCurrentUser(state);
+    if (!user) return { ok: false, errors: { form: 'Please sign in first.' } };
+
+    const data = input && typeof input === 'object' ? input : {};
+    const payload = {
+      name: cleanString(data.name).trim(),
+      relationship: cleanString(data.relationship).trim(),
+    };
+
+    const check = validateMemberInput(payload);
+    if (!check || !check.valid) {
+      return {
+        ok: false,
+        errors: (check && check.errors) || { form: 'Please check the family member details.' },
+      };
+    }
+
+    let member;
+    try {
+      member = createMember({
+        name: payload.name,
+        relationship: payload.relationship,
+        color: pickMemberColor(user.members),
+      });
+    } catch (error) {
+      console.error('Could not create member:', error);
+      return { ok: false, errors: { form: 'We could not add this family member. Please try again.' } };
+    }
+
+    user.members = [...(Array.isArray(user.members) ? user.members : []), member];
+    if (!state.activeMemberId) state.activeMemberId = member.id;
+    store.save(state);
+    render();
+    return { ok: true, member };
+  },
+
+  removeMember(memberId) {
+    const user = store.getCurrentUser(state);
+    if (!user) return { ok: false, error: 'Please sign in first.' };
+    const member = store.getMemberById(user, memberId);
+    if (!member) return { ok: false, error: 'That family member could not be found.' };
+
+    user.members = (Array.isArray(user.members) ? user.members : [])
+      .filter((item) => item.id !== memberId);
+    if (state.activeMemberId === memberId) {
+      state.activeMemberId = user.members[0] ? user.members[0].id : null;
+    }
+    store.save(state);
+    render();
+    return { ok: true };
+  },
+
+  addVaccination(memberId, data = {}) {
+    const user = store.getCurrentUser(state);
+    if (!user) return { ok: false, errors: { form: 'Please sign in first.' } };
+    const member = store.getMemberById(user, memberId);
+    if (!member) return { ok: false, errors: { form: 'That family member could not be found.' } };
+
+    const input = data && typeof data === 'object' ? data : {};
+    const payload = {
+      vaccineId: cleanString(input.vaccineId),
+      administeredOn: cleanString(input.administeredOn).trim(),
+    };
+
+    const check = validateVaccinationInput(payload, todayISO());
+    if (!check || !check.valid) {
+      return {
+        ok: false,
+        errors: (check && check.errors) || { form: 'Please check the vaccination details.' },
+      };
+    }
+
+    const notes = cleanString(input.notes).trim().slice(0, 300);
+
+    let updated;
+    try {
+      updated = addRecord(member, {
+        vaccineId: payload.vaccineId,
+        administeredOn: payload.administeredOn,
+        notes,
+      });
+    } catch (error) {
+      console.error('Could not add vaccination:', error);
+      return { ok: false, errors: { form: 'We could not save this vaccination. Please try again.' } };
+    }
+
+    replaceMember(user, updated);
+    store.save(state);
+    render();
+    const records = Array.isArray(updated.records) ? updated.records : [];
+    return { ok: true, record: records[records.length - 1] || null };
+  },
+
+  updateVaccination(memberId, recordId, data = {}) {
+    const user = store.getCurrentUser(state);
+    if (!user) return { ok: false, errors: { form: 'Please sign in first.' } };
+    const member = store.getMemberById(user, memberId);
+    if (!member) return { ok: false, errors: { form: 'That family member could not be found.' } };
+
+    const existing = (Array.isArray(member.records) ? member.records : [])
+      .find((record) => record.id === recordId);
+    if (!existing) {
+      return { ok: false, errors: { form: 'That vaccination record could not be found.' } };
+    }
+
+    const input = data && typeof data === 'object' ? data : {};
+    const payload = {
+      vaccineId: input.vaccineId === undefined || input.vaccineId === null
+        ? cleanString(existing.vaccineId)
+        : cleanString(input.vaccineId),
+      administeredOn: (input.administeredOn === undefined || input.administeredOn === null
+        ? cleanString(existing.administeredOn)
+        : cleanString(input.administeredOn)).trim(),
+    };
+
+    const check = validateVaccinationInput(payload, todayISO());
+    if (!check || !check.valid) {
+      return {
+        ok: false,
+        errors: (check && check.errors) || { form: 'Please check the vaccination details.' },
+      };
+    }
+
+    const notes = input.notes === undefined
+      ? cleanString(existing.notes)
+      : cleanString(input.notes).trim().slice(0, 300);
+
+    let updated;
+    try {
+      updated = updateRecord(member, recordId, {
+        vaccineId: payload.vaccineId,
+        administeredOn: payload.administeredOn,
+        notes,
+      });
+    } catch (error) {
+      console.error('Could not update vaccination:', error);
+      return { ok: false, errors: { form: 'We could not update this vaccination. Please try again.' } };
+    }
+
+    replaceMember(user, updated);
+    store.save(state);
+    render();
+    return { ok: true };
+  },
+
+  removeVaccination(memberId, recordId) {
+    const user = store.getCurrentUser(state);
+    if (!user) return { ok: false, error: 'Please sign in first.' };
+    const member = store.getMemberById(user, memberId);
+    if (!member) return { ok: false, error: 'That family member could not be found.' };
+
+    const hasRecord = (Array.isArray(member.records) ? member.records : [])
+      .some((record) => record.id === recordId);
+    if (!hasRecord) return { ok: false, error: 'That vaccination record could not be found.' };
+
+    let updated;
+    try {
+      updated = removeRecord(member, recordId);
+    } catch (error) {
+      console.error('Could not remove vaccination:', error);
+      return { ok: false, error: 'We could not delete this vaccination. Please try again.' };
+    }
+
+    replaceMember(user, updated);
+    store.save(state);
+    render();
     return { ok: true };
   },
 
