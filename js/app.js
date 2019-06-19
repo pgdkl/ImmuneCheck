@@ -623,6 +623,75 @@ const actions = {
     return { ok: true };
   },
 
+  updateProfile(input = {}) {
+    const user = store.getCurrentUser(state);
+    if (!user) return { ok: false, errors: { form: 'Please sign in first.' } };
+
+    const data = input && typeof input === 'object' ? input : {};
+    const errors = {};
+
+    const name = data.name === undefined
+      ? cleanString(user.name)
+      : cleanString(data.name).trim();
+    if (!name) errors.name = 'Name is required.';
+    else if (name.length > 60) errors.name = 'Name must be 60 characters or fewer.';
+
+    const homeCountry = data.homeCountry === undefined
+      ? cleanString(user.homeCountry)
+      : cleanString(data.homeCountry).trim();
+    if (!homeCountry) errors.homeCountry = 'Please choose a home country.';
+    else if (homeCountry.length > 80) errors.homeCountry = 'Country name is too long.';
+
+    if (Object.keys(errors).length > 0) return { ok: false, errors };
+
+    const current = user.settings && typeof user.settings === 'object' ? user.settings : {};
+    const incoming = data.settings && typeof data.settings === 'object' ? data.settings : {};
+    const currentExpiry = typeof current.expiryAlerts === 'boolean' ? current.expiryAlerts : true;
+    const currentOutbreak = typeof current.outbreakAlerts === 'boolean' ? current.outbreakAlerts : true;
+
+    user.name = name;
+    user.homeCountry = homeCountry;
+    user.settings = {
+      expiryAlerts: typeof incoming.expiryAlerts === 'boolean' ? incoming.expiryAlerts : currentExpiry,
+      outbreakAlerts: typeof incoming.outbreakAlerts === 'boolean' ? incoming.outbreakAlerts : currentOutbreak,
+    };
+
+    store.save(state);
+    render();
+    return { ok: true };
+  },
+
+  importData(jsonText) {
+    let result;
+    try {
+      result = store.importData(cleanString(jsonText));
+    } catch (error) {
+      console.error('Import failed:', error);
+      return { ok: false, error: 'The data could not be read. Paste a valid ImmuneCheck export.' };
+    }
+
+    if (!result || !result.ok) {
+      return { ok: false, error: (result && result.error) || 'The data could not be imported.' };
+    }
+
+    state = result.state;
+    store.save(state);
+    ensureActiveMember();
+    render();
+    return { ok: true };
+  },
+
+  resetDemo() {
+    state = store.reset(todayISO());
+    // Sign out of the restored demo family so the reset lands on #/login
+    // instead of being redirected straight back to the protected routes.
+    state.session = null;
+    store.save(state);
+    toast('Demo data restored. Sign in again or use the demo account.', 'success');
+    navigate('/login');
+    return { ok: true };
+  },
+
   toast,
 };
 
