@@ -7,6 +7,7 @@
  * an HTMLElement.
  */
 
+import { OUTBREAKS } from './data/outbreaks.js';
 import { createStore } from './core/store.js';
 import {
   createUser,
@@ -27,6 +28,7 @@ import {
   validateVaccinationInput,
 } from './core/validation.js';
 import { todayISO } from './core/dates.js';
+import { getAllAlerts } from './core/outbreaks.js';
 import { el, clear } from './ui/dom.js';
 import { icon } from './ui/icons.js';
 
@@ -295,6 +297,80 @@ function navigate(path) {
   }
   window.location.hash = target;
   return target;
+}
+
+/* --------------------------------------------------------------------------
+   Bottom navigation
+   -------------------------------------------------------------------------- */
+
+const NAV_ITEMS = [
+  { id: 'family', label: 'My Records', iconName: 'home', href: '#/family' },
+  { id: 'travel', label: 'Travel', iconName: 'plane', href: '#/travel' },
+  { id: 'map', label: 'Map', iconName: 'map', href: '#/map' },
+  { id: 'alerts', label: 'Alerts', iconName: 'bell', href: '#/alerts' },
+  { id: 'profile', label: 'Profile', iconName: 'user', href: '#/profile' },
+];
+
+/**
+ * Active alert count for the Alerts tab badge: outbreak alerts for the user's
+ * home country plus expiry reminders, each gated by the user's settings.
+ */
+function countActiveAlerts(user) {
+  if (!user) return 0;
+  const settings = user.settings && typeof user.settings === 'object' ? user.settings : {};
+  const outbreakOn = typeof settings.outbreakAlerts === 'boolean' ? settings.outbreakAlerts : true;
+  const expiryOn = typeof settings.expiryAlerts === 'boolean' ? settings.expiryAlerts : true;
+
+  try {
+    const result = getAllAlerts({
+      outbreaks: OUTBREAKS,
+      homeCountry: user.homeCountry,
+      members: Array.isArray(user.members) ? user.members : [],
+      nowISO: todayISO(),
+    });
+    if (!result) return 0;
+    let count = 0;
+    if (outbreakOn && Array.isArray(result.outbreakAlerts)) count += result.outbreakAlerts.length;
+    if (expiryOn && Array.isArray(result.expiryAlerts)) count += result.expiryAlerts.length;
+    return count;
+  } catch (error) {
+    console.error('Could not count alerts:', error);
+    return 0;
+  }
+}
+
+function renderBottomNav(activeId, user) {
+  clear(navRoot);
+  const alertCount = countActiveAlerts(user);
+
+  NAV_ITEMS.forEach((item) => {
+    const attrs = { class: 'bottom-nav-item', href: item.href };
+    if (item.id === activeId) attrs['aria-current'] = 'page';
+
+    const iconWrap = el('span', { class: 'bottom-nav-icon' }, [icon(item.iconName)]);
+    if (item.id === 'alerts' && alertCount > 0) {
+      iconWrap.appendChild(el('span', {
+        class: 'bottom-nav-badge',
+        'aria-hidden': 'true',
+        text: alertCount > 99 ? '99+' : String(alertCount),
+      }));
+      attrs['aria-label'] = `Alerts, ${alertCount} active ${alertCount === 1 ? 'alert' : 'alerts'}`;
+    }
+
+    navRoot.appendChild(el('a', attrs, [
+      iconWrap,
+      el('span', { class: 'bottom-nav-label', text: item.label }),
+    ]));
+  });
+
+  navRoot.hidden = false;
+  toastRegion.classList.add('toast-region--raised');
+}
+
+function hideBottomNav() {
+  navRoot.hidden = true;
+  clear(navRoot);
+  toastRegion.classList.remove('toast-region--raised');
 }
 
 /* --------------------------------------------------------------------------
@@ -798,8 +874,10 @@ function render() {
   clear(viewRoot);
   viewRoot.appendChild(viewNode);
 
-  if (user && viewNode.nodeType === 1) {
-    viewNode.classList.add('view--with-nav');
+  hideBottomNav();
+  if (user) {
+    if (viewNode.nodeType === 1) viewNode.classList.add('view--with-nav');
+    renderBottomNav(route.nav, user);
   }
 
   window.scrollTo(0, 0);
