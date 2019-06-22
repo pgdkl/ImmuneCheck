@@ -57,16 +57,26 @@
   width: 88px;
   height: 88px;
   margin: 0 auto 14px;
-  padding: 14px 10px;
+  padding: 0;
   border-radius: 26px;
   background: #ffffff;
   box-shadow: 0 12px 26px rgba(12, 44, 58, 0.22);
 }
 
-.auth-logo {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #e9f5fc 0%, #cfe9f6 100%);
+  color: #1d6f99;
+}
+
+.brand-mark .icon {
+  width: 32px;
+  height: 32px;
+  stroke-width: 2.2;
 }
 
 .auth-eyebrow {
@@ -103,8 +113,18 @@
   width: 62px;
   height: 62px;
   margin-bottom: 10px;
-  padding: 10px 8px;
+  padding: 0;
   border-radius: 18px;
+}
+
+.auth-hero--compact .brand-mark {
+  width: 40px;
+  height: 40px;
+}
+
+.auth-hero--compact .brand-mark .icon {
+  width: 23px;
+  height: 23px;
 }
 
 .auth-hero--compact .auth-brand {

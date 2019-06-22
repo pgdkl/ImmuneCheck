@@ -23,13 +23,7 @@ export function renderLogin(ctx) {
 
   const hero = el('div', { class: 'auth-hero' }, [
     el('div', { class: 'auth-logo-badge' }, [
-      el('img', {
-        class: 'auth-logo',
-        src: 'Logos/IC.svg',
-        alt: '',
-        width: '68',
-        height: '46',
-      }),
+      el('span', { class: 'brand-mark', 'aria-hidden': 'true' }, [icon('shield')]),
     ]),
     el('p', { class: 'auth-eyebrow', text: 'Vaccination records · Travel health' }),
     el('h1', { class: 'auth-brand', text: 'ImmuneCheck' }),

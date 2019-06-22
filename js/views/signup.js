@@ -5,6 +5,7 @@
  */
 
 import { el, qs, clear } from '../ui/dom.js';
+import { icon } from '../ui/icons.js';
 import {
   field,
   notice,
@@ -24,13 +25,7 @@ export function renderSignup(ctx) {
   const hero = el('div', { class: 'auth-hero auth-hero--compact' }, [
     iconButton('chevronLeft', 'Back to sign in', { href: '#/login', className: 'auth-back' }),
     el('div', { class: 'auth-logo-badge' }, [
-      el('img', {
-        class: 'auth-logo',
-        src: 'Logos/IC.svg',
-        alt: '',
-        width: '44',
-        height: '30',
-      }),
+      el('span', { class: 'brand-mark', 'aria-hidden': 'true' }, [icon('shield')]),
     ]),
     el('h1', { class: 'auth-brand', text: 'Create your account' }),
     el('p', {
