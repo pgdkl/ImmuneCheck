@@ -72,11 +72,11 @@ body {
   top: 0;
   z-index: 30;
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-height: calc(var(--topbar-h) + var(--safe-top));
-  padding: 8px 10px;
+  padding: 8px 8px;
   padding-top: calc(8px + var(--safe-top));
   background: linear-gradient(180deg, #69bce3 0%, var(--primary) 100%);
   color: var(--topbar-ink);
@@ -193,11 +193,19 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
 }
 
+.topbar-identity .avatar--sm {
+  width: 30px;
+  height: 30px;
+  font-size: 0.7rem;
+}
+
 .topbar-identity .topbar-title {
+  font-size: 1.02rem;
+  letter-spacing: 0;
   text-align: left;
 }
 
