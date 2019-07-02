@@ -1,0 +1,224 @@
+import { el, clear } from '../ui/dom.js';
+import { icon } from '../ui/icons.js';
+import { DESTINATIONS } from '../data/destinations.js';
+import { todayISO } from '../core/dates.js';
+import { searchDestinations, getTravelPlan } from '../core/travel.js';
+import { memberInitials } from '../core/records.js';
+
+const REGION_FALLBACK = 'Travel destination';
+
+function resolveActiveMember(ctx) {
+  if (ctx.activeMember) return ctx.activeMember;
+  const members = Array.isArray(ctx.user?.members) ? ctx.user.members : [];
+  const activeId = ctx.state?.activeMemberId;
+  return members.find((member) => member.id === activeId) || null;
+}
+
+function countryCode(name) {
+  const words = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return '??';
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return (words[0][0] + words[1][0]).toUpperCase();
+}
+
+function buildSummary(member, destination, today) {
+  if (!member) {
+    const required = (destination.required || []).length;
+    const recommended = (destination.recommended || []).length;
+    return {
+      personal: false,
+      neededCount: required + recommended,
+      requiredNeeded: required,
+      recommendedNeeded: recommended,
+      coveredCount: 0,
+    };
+  }
+  const plan = getTravelPlan(member, destination, today);
+  const requiredNeeded = plan?.required?.length || 0;
+  const recommendedNeeded = plan?.recommended?.length || 0;
+  const coveredCount = plan?.covered?.length || 0;
+  const neededCount =
+    typeof plan?.neededCount === 'number' ? plan.neededCount : requiredNeeded + recommendedNeeded;
+  return { personal: true, neededCount, requiredNeeded, recommendedNeeded, coveredCount };
+}
+
+function cardStatus(summary) {
+  const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+  if (!summary.personal) {
+    return {
+      label: `${plural(summary.neededCount, 'vaccine')} listed`,
+      tone: 'gray',
+      iconName: 'globe',
+    };
+  }
+  if (summary.neededCount === 0) {
+    return { label: 'All covered', tone: 'green', iconName: 'check' };
+  }
+  return {
+    label: `${plural(summary.neededCount, 'vaccine')} needed`,
+    tone: summary.requiredNeeded > 0 ? 'red' : 'amber',
+    iconName: summary.requiredNeeded > 0 ? 'alert' : 'clock',
+  };
+}
+
+function destinationCard(destination, member, today) {
+  const summary = buildSummary(member, destination, today);
+  const status = cardStatus(summary);
+  return el('li', { class: 'tv-item' }, [
+    el('a', {
+      class: 'tv-card',
+      href: `#/travel/${encodeURIComponent(destination.id)}`,
+    }, [
+      el('span', { class: 'tv-card__badge', 'aria-hidden': 'true', text: countryCode(destination.name) }),
+      el('div', { class: 'tv-card__main' }, [
+        el('h3', { class: 'tv-card__name', text: destination.name }),
+        el('p', { class: 'tv-card__region' }, [
+          icon('globe'),
+          el('span', { text: destination.region || REGION_FALLBACK }),
+        ]),
+        el('div', { class: 'tv-card__status' }, [
+          el('span', { class: `ic-badge ic-badge--${status.tone}` }, [
+            icon(status.iconName),
+            el('span', { text: status.label }),
+          ]),
+        ]),
+      ]),
+      el('span', { class: 'tv-card__chevron', 'aria-hidden': 'true' }, [icon('chevronRight')]),
+    ]),
+  ]);
+}
+
+function topbar(ctx) {
+  return el('header', { class: 'ic-topbar' }, [
+    el('span', { class: 'ic-topbar__lead', 'aria-hidden': 'true' }, [icon('plane')]),
+    el('div', { class: 'ic-topbar__text' }, [
+      el('h1', { class: 'ic-topbar__title', text: 'Travel' }),
+      el('p', { class: 'ic-topbar__sub', text: 'Destination vaccine planner' }),
+    ]),
+    el('button', {
+      class: 'ic-topbar__btn',
+      type: 'button',
+      'aria-label': 'Open outbreak map',
+      onClick: () => ctx.navigate?.('#/map'),
+    }, [icon('map')]),
+  ]);
+}
+
+function memberCard(member) {
+  if (!member) {
+    return el('section', { class: 'ic-card tv-member', 'aria-label': 'Active family member' }, [
+      el('span', { class: 'tv-avatar', 'aria-hidden': 'true' }, [icon('user')]),
+      el('div', { class: 'tv-member__body' }, [
+        el('p', { class: 'tv-member__eyebrow', text: 'Planning for' }),
+        el('p', { class: 'tv-member__name', text: 'No active member' }),
+        el('p', { class: 'tv-member__rel', text: 'Choose a family member to personalise results.' }),
+      ]),
+      el('a', { class: 'ic-btn ic-btn--ghost ic-btn--sm tv-member__action', href: '#/family' }, [
+        el('span', { text: 'My Records' }),
+      ]),
+    ]);
+  }
+  const avatar = el('span', {
+    class: 'tv-avatar',
+    'aria-hidden': 'true',
+    text: memberInitials(member.name),
+  });
+  if (member.color) avatar.style.background = member.color;
+  return el('section', { class: 'ic-card tv-member', 'aria-label': 'Active family member' }, [
+    avatar,
+    el('div', { class: 'tv-member__body' }, [
+      el('p', { class: 'tv-member__eyebrow', text: 'Planning for' }),
+      el('p', { class: 'tv-member__name', text: member.name }),
+      el('p', { class: 'tv-member__rel', text: member.relationship || 'Family member' }),
+    ]),
+    el('a', {
+      class: 'ic-btn ic-btn--ghost ic-btn--sm tv-member__action',
+      href: `#/member/${encodeURIComponent(member.id)}`,
+    }, [el('span', { text: 'Records' })]),
+  ]);
+}
+
+function hintText(member) {
+  if (!member) {
+    return 'Pick an active member from My Records to check which vaccines you still need before travelling.';
+  }
+  return `Results below are personalised for ${member.name}. Vaccines that are already up to date are filtered out.`;
+}
+
+export function renderTravel(ctx = {}) {
+  const activeMember = resolveActiveMember(ctx);
+  const today = todayISO();
+  const totalCount = DESTINATIONS.length;
+  let query = '';
+
+  const countEl = el('span', { class: 'tv-meta__count' });
+  const listHost = el('div', { class: 'tv-results' });
+
+  const input = el('input', {
+    class: 'tv-search__input',
+    id: 'tv-search-input',
+    type: 'search',
+    name: 'destination-search',
+    placeholder: 'Search countries or regions',
+    autocomplete: 'off',
+    onInput: (event) => {
+      query = event.target.value;
+      update();
+    },
+  });
+
+  const clearBtn = el('button', {
+    class: 'tv-search__clear',
+    type: 'button',
+    'aria-label': 'Clear search',
+    onClick: () => {
+      query = '';
+      input.value = '';
+      update();
+      input.focus();
+    },
+  }, [icon('close')]);
+  clearBtn.hidden = true;
+
+  const searchBar = el('div', { class: 'tv-search', role: 'search' }, [
+    el('span', { class: 'tv-search__icon', 'aria-hidden': 'true' }, [icon('search')]),
+    input,
+    clearBtn,
+  ]);
+
+  function update() {
+    clearBtn.hidden = query.length === 0;
+    const results = searchDestinations(DESTINATIONS, query);
+    const trimmed = query.trim();
+    if (!trimmed) {
+      countEl.textContent = `${totalCount} destinations`;
+    } else {
+      countEl.textContent = `${results.length} ${results.length === 1 ? 'match' : 'matches'} for “${trimmed.slice(0, 32)}”`;
+    }
+    clear(listHost);
+    if (results.length) {
+      const list = el('ul', { class: 'tv-list', 'aria-label': 'Destinations' });
+      for (const destination of results) {
+        list.append(destinationCard(destination, activeMember, today));
+      }
+      listHost.append(list);
+    }
+  }
+
+  const summaryRow = el('p', { class: 'tv-meta' }, [
+    countEl,
+    el('span', { class: 'tv-meta__sort', text: 'Best match first' }),
+  ]);
+
+  const view = el('div', { class: 'ic-view tv-view' }, [
+    topbar(ctx),
+    memberCard(activeMember),
+    el('p', { class: 'tv-hint' }, [icon('info'), el('span', { text: hintText(activeMember) })]),
+    searchBar,
+    summaryRow,
+    listHost,
+  ]);
+
+  update();
+  return view;
+}
