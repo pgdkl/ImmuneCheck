@@ -46,42 +46,55 @@ function cardStatus(summary) {
   const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
   if (!summary.personal) {
     return {
-      label: `${plural(summary.neededCount, 'vaccine')} listed`,
-      tone: 'gray',
-      iconName: 'globe',
+      tone: 'neutral',
+      badge: {
+        label: `${plural(summary.neededCount, 'vaccine')} listed`,
+        tone: 'gray',
+        iconName: 'globe',
+      },
+      detail: 'Choose an active family member to personalise this trip.',
     };
   }
   if (summary.neededCount === 0) {
-    return { label: 'All covered', tone: 'green', iconName: 'check' };
+    return {
+      tone: 'complete',
+      badge: { label: 'All covered', tone: 'green', iconName: 'check' },
+      detail: `0 vaccines needed · ${summary.coveredCount} covered`,
+    };
   }
+  const required = summary.requiredNeeded > 0;
   return {
-    label: `${plural(summary.neededCount, 'vaccine')} needed`,
-    tone: summary.requiredNeeded > 0 ? 'red' : 'amber',
-    iconName: summary.requiredNeeded > 0 ? 'alert' : 'clock',
+    tone: required ? 'required' : 'recommended',
+    badge: {
+      label: `${plural(summary.neededCount, 'vaccine')} needed`,
+      tone: required ? 'red' : 'amber',
+      iconName: required ? 'alert' : 'clock',
+    },
+    detail: `Required ${summary.requiredNeeded} · Recommended ${summary.recommendedNeeded} · Covered ${summary.coveredCount}`,
   };
 }
 
 function destinationCard(destination, member, today) {
   const summary = buildSummary(member, destination, today);
   const status = cardStatus(summary);
+  const region = destination.region || REGION_FALLBACK;
   return el('li', { class: 'tv-item' }, [
     el('a', {
-      class: 'tv-card',
+      class: `tv-card tv-card--${status.tone}`,
       href: `#/travel/${encodeURIComponent(destination.id)}`,
+      'aria-label': `${destination.name}, ${region}: ${status.badge.label}. ${status.detail}`,
     }, [
       el('span', { class: 'tv-card__badge', 'aria-hidden': 'true', text: countryCode(destination.name) }),
       el('div', { class: 'tv-card__main' }, [
         el('h3', { class: 'tv-card__name', text: destination.name }),
-        el('p', { class: 'tv-card__region' }, [
-          icon('globe'),
-          el('span', { text: destination.region || REGION_FALLBACK }),
-        ]),
+        el('p', { class: 'tv-card__region' }, [icon('globe'), el('span', { text: region })]),
         el('div', { class: 'tv-card__status' }, [
-          el('span', { class: `ic-badge ic-badge--${status.tone}` }, [
-            icon(status.iconName),
-            el('span', { text: status.label }),
+          el('span', { class: `ic-badge ic-badge--${status.badge.tone}` }, [
+            icon(status.badge.iconName),
+            el('span', { text: status.badge.label }),
           ]),
         ]),
+        el('p', { class: 'tv-card__detail', text: status.detail }),
       ]),
       el('span', { class: 'tv-card__chevron', 'aria-hidden': 'true' }, [icon('chevronRight')]),
     ]),
