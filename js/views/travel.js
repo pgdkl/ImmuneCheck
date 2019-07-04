@@ -158,6 +158,36 @@ function hintText(member) {
   return `Results below are personalised for ${member.name}. Vaccines that are already up to date are filtered out.`;
 }
 
+function emptyState(rawQuery, onClear) {
+  const shown = rawQuery.trim().slice(0, 40);
+  const message = shown
+    ? `Nothing matched “${shown}”. Try a country name like “Brazil” or a region like “Africa”.`
+    : 'No destinations are available right now. Please try again later.';
+  const children = [
+    el('span', { class: 'ic-empty__icon', 'aria-hidden': 'true' }, [icon('search')]),
+    el('h2', { class: 'ic-empty__title', text: 'No destinations found' }),
+    el('p', { class: 'ic-empty__text', text: message }),
+  ];
+  if (shown) {
+    children.push(
+      el('button', { class: 'ic-btn ic-btn--ghost ic-btn--sm', type: 'button', onClick: onClear }, [
+        icon('close'),
+        el('span', { text: 'Clear search' }),
+      ]),
+    );
+  }
+  return el('div', { class: 'ic-empty tv-empty' }, children);
+}
+
+function footnote() {
+  return el('p', { class: 'tv-footnote' }, [
+    icon('shield'),
+    el('span', {
+      text: 'Demo guidance only — not medical advice. Requirements are simplified for this prototype, so confirm them with a travel clinic before you go.',
+    }),
+  ]);
+}
+
 export function renderTravel(ctx = {}) {
   const activeMember = resolveActiveMember(ctx);
   const today = todayISO();
@@ -215,6 +245,15 @@ export function renderTravel(ctx = {}) {
         list.append(destinationCard(destination, activeMember, today));
       }
       listHost.append(list);
+    } else {
+      listHost.append(
+        emptyState(query, () => {
+          query = '';
+          input.value = '';
+          update();
+          input.focus();
+        }),
+      );
     }
   }
 
@@ -230,6 +269,7 @@ export function renderTravel(ctx = {}) {
     searchBar,
     summaryRow,
     listHost,
+    footnote(),
   ]);
 
   update();
