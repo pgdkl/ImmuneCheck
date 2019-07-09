@@ -147,6 +147,7 @@ function memberCard(member) {
     el('a', {
       class: 'ic-btn ic-btn--ghost ic-btn--sm tv-member__action',
       href: `#/member/${encodeURIComponent(member.id)}`,
+      'aria-label': `Open ${member.name}'s vaccination records`,
     }, [el('span', { text: 'Records' })]),
   ]);
 }
@@ -194,7 +195,11 @@ export function renderTravel(ctx = {}) {
   const totalCount = DESTINATIONS.length;
   let query = '';
 
-  const countEl = el('span', { class: 'tv-meta__count' });
+  const countEl = el('span', {
+    class: 'tv-meta__count',
+    role: 'status',
+    'aria-live': 'polite',
+  });
   const listHost = el('div', { class: 'tv-results' });
 
   const input = el('input', {
@@ -204,6 +209,7 @@ export function renderTravel(ctx = {}) {
     name: 'destination-search',
     placeholder: 'Search countries or regions',
     autocomplete: 'off',
+    'aria-describedby': 'tv-search-hint',
     onInput: (event) => {
       query = event.target.value;
       update();
@@ -224,6 +230,7 @@ export function renderTravel(ctx = {}) {
   clearBtn.hidden = true;
 
   const searchBar = el('div', { class: 'tv-search', role: 'search' }, [
+    el('label', { class: 'ic-sr', for: 'tv-search-input', text: 'Search destinations by country or region' }),
     el('span', { class: 'tv-search__icon', 'aria-hidden': 'true' }, [icon('search')]),
     input,
     clearBtn,
@@ -265,7 +272,10 @@ export function renderTravel(ctx = {}) {
   const view = el('div', { class: 'ic-view tv-view' }, [
     topbar(ctx),
     memberCard(activeMember),
-    el('p', { class: 'tv-hint' }, [icon('info'), el('span', { text: hintText(activeMember) })]),
+    el('p', { class: 'tv-hint', id: 'tv-search-hint' }, [
+      icon('info'),
+      el('span', { text: hintText(activeMember) }),
+    ]),
     searchBar,
     summaryRow,
     listHost,
