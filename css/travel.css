@@ -1242,3 +1242,205 @@
   line-height: 1.5;
   color: var(--muted, #6b7780);
 }
+
+/* Destination notes */
+.dest-notes {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.dest-notes__icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #e8f4fa;
+  color: #1f6e96;
+}
+
+.dest-notes__icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.dest-notes__title {
+  margin: 0 0 3px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink, #333b42);
+}
+
+.dest-notes__text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #4d5a64;
+}
+
+/* Household coverage chips */
+.dest-chips {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dest-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  background: var(--surface, #ffffff);
+  border: 2px solid transparent;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(20, 40, 60, 0.07);
+}
+
+.dest-chip.is-active {
+  border-color: var(--primary, #5eb5df);
+  background: #f6fbfe;
+}
+
+.dest-chip__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dest-chip__name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink, #333b42);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dest-chip__rel {
+  margin: 1px 0 0;
+  font-size: 11.5px;
+  color: var(--muted, #6b7780);
+}
+
+.dest-chip__status {
+  flex: none;
+}
+
+/* Outbreak callout */
+.dest-outbreak {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px 15px 14px;
+  background: #fff8f7;
+  border: 1.5px solid rgba(255, 90, 87, 0.38);
+  border-radius: var(--radius, 16px);
+  box-shadow: 0 4px 14px rgba(20, 40, 60, 0.07);
+}
+
+.dest-outbreak__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.dest-outbreak__icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #ffe4e2;
+  color: #a8261e;
+}
+
+.dest-outbreak__icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.dest-outbreak__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #7d1d17;
+}
+
+.dest-outbreak__sub {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #8a4a45;
+}
+
+.dest-outbreak__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dest-outbreak__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.82);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink, #333b42);
+}
+
+.dest-outbreak__item-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dest-outbreak__item-name svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: #a8261e;
+}
+
+.dest-outbreak__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Footer actions and inline notes */
+.dest-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 2px 2px 0;
+}
+
+.dest-actions .ic-btn {
+  flex: 1 1 auto;
+}
+
+.dest-section-note {
+  margin: 0;
+  padding: 0 4px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted, #6b7780);
+}
