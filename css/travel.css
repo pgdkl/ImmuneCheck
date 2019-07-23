@@ -1020,6 +1020,12 @@
 }
 
 /* Need groups and vaccine need cards */
+.dest-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
 .dest-group {
   display: flex;
   flex-direction: column;
