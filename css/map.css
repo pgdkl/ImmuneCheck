@@ -1,0 +1,157 @@
+/* ==========================================================================
+   ImmuneCheck — outbreak map styles
+   Shared page kit (.ic-*) and the top bar live in travel.css.
+   ========================================================================== */
+
+.mp-view {
+  --risk-high: var(--red, #ff5a57);
+  --risk-medium: #f0ad1a;
+  --risk-low: #2fae6e;
+  --map-ocean: #d9ecf7;
+  --map-land: #ffffff;
+  --map-land-stroke: #a9c8db;
+  --map-grid: rgba(47, 143, 191, 0.18);
+}
+
+/* Demo surveillance feed banner */
+.mp-demo {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  background: #fff8e1;
+  border: 1.5px solid rgba(240, 173, 26, 0.5);
+  border-left: 6px solid var(--risk-medium);
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(20, 40, 60, 0.06);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #6b4e00;
+}
+
+.mp-demo__icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #ffe9ad;
+  color: #7a5600;
+}
+
+.mp-demo__icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.mp-demo strong {
+  display: block;
+  margin-bottom: 1px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  color: #4f3a00;
+}
+
+.mp-demo p {
+  margin: 0;
+}
+
+/* Map card frame */
+.mp-mapcard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 14px 12px;
+  background: var(--surface, #ffffff);
+  border-radius: var(--radius, 16px);
+  box-shadow: var(--shadow, 0 6px 18px rgba(20, 40, 60, 0.1));
+}
+
+.mp-mapcard__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mp-mapcard__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink, #333b42);
+}
+
+.mp-mapcard__title svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--primary-dark, #2f8fbf);
+}
+
+.mp-mapcard__count {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted, #6b7780);
+}
+
+.mp-mapwrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--map-ocean);
+  box-shadow: inset 0 0 0 1px rgba(47, 143, 191, 0.2);
+}
+
+.mp-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+}
+
+.mp-ocean {
+  fill: var(--map-ocean);
+}
+
+/* Graticule */
+.mp-graticule line {
+  fill: none;
+  stroke: var(--map-grid);
+  stroke-width: 0.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.mp-graticule .mp-meridian {
+  stroke: rgba(47, 143, 191, 0.13);
+  stroke-dasharray: 1.5 2.5;
+}
+
+.mp-graticule .mp-equator {
+  stroke: rgba(47, 143, 191, 0.34);
+  stroke-dasharray: 3 2.5;
+}
+
+/* Land masses and inland water */
+.mp-land path {
+  fill: var(--map-land);
+  stroke: var(--map-land-stroke);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.mp-water path {
+  fill: var(--map-ocean);
+  stroke: var(--map-land-stroke);
+  stroke-width: 0.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
