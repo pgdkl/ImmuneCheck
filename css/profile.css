@@ -1,0 +1,141 @@
+/* ==========================================================================
+   ImmuneCheck — profile, alerts and routine schedule styles
+   Shared page kit (.ic-*) and the top bar live in travel.css.
+   ========================================================================== */
+
+/* ==========================================================================
+   Alerts view
+   ========================================================================== */
+
+.al-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px 16px;
+  background: var(--surface, #ffffff);
+  border-left: 6px solid var(--primary, #5eb5df);
+  border-radius: var(--radius, 16px);
+  box-shadow: var(--shadow, 0 6px 18px rgba(20, 40, 60, 0.1));
+}
+
+.al-summary--high {
+  border-left-color: var(--red, #ff5a57);
+}
+
+.al-summary--medium {
+  border-left-color: var(--amber, #ffd23f);
+}
+
+.al-summary--clear {
+  border-left-color: var(--green, #58e06b);
+}
+
+.al-summary__main {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.al-summary__icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: #e8f4fa;
+  color: #1f6e96;
+}
+
+.al-summary__icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.al-summary--high .al-summary__icon {
+  background: #ffe4e2;
+  color: #a8261e;
+}
+
+.al-summary--medium .al-summary__icon {
+  background: #fff1c2;
+  color: #745200;
+}
+
+.al-summary--clear .al-summary__icon {
+  background: #d9f6de;
+  color: #17612a;
+}
+
+.al-summary__body {
+  min-width: 0;
+}
+
+.al-summary__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink, #333b42);
+}
+
+.al-summary__sub {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted, #6b7780);
+}
+
+.al-summary__tallies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.al-tally {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.al-tally svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+
+.al-tally__count {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.al-tally--high {
+  background: #ffe4e2;
+  color: #a8261e;
+}
+
+.al-tally--medium {
+  background: #fff1c2;
+  color: #745200;
+}
+
+.al-tally--clear {
+  background: #d9f6de;
+  color: #17612a;
+}
+
+.al-summary__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
