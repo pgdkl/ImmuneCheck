@@ -640,3 +640,333 @@
   text-transform: uppercase;
   color: var(--muted, #6b7780);
 }
+
+/* Notification toggles */
+.pf-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+}
+
+.pf-toggle-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pf-toggle-row + .pf-toggle-row {
+  padding-top: 12px;
+  border-top: 1px solid #edf2f5;
+}
+
+.pf-toggle-row__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pf-toggle-row__title {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink, #333b42);
+  cursor: pointer;
+}
+
+.pf-toggle-row__desc {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted, #6b7780);
+}
+
+.pf-switch {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pf-switch__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pf-switch__track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 50px;
+  height: 30px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #c8d4dc;
+  box-sizing: border-box;
+  box-shadow: inset 0 1px 2px rgba(20, 40, 60, 0.18);
+  transition: background-color 0.18s ease;
+}
+
+.pf-switch__thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(20, 40, 60, 0.28);
+  transition: transform 0.18s ease;
+}
+
+.pf-switch__input:checked + .pf-switch__track {
+  background: var(--primary-dark, #2f8fbf);
+}
+
+.pf-switch__input:checked + .pf-switch__track .pf-switch__thumb {
+  transform: translateX(20px);
+}
+
+.pf-switch__input:focus-visible + .pf-switch__track {
+  outline: 3px solid rgba(47, 143, 191, 0.55);
+  outline-offset: 2px;
+}
+
+.pf-switch__input:disabled + .pf-switch__track {
+  opacity: 0.6;
+}
+
+/* Household summary */
+.pf-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.pf-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 4px 9px;
+  border-top: 3px solid transparent;
+  border-radius: 13px;
+  background: var(--surface, #ffffff);
+  box-shadow: 0 3px 12px rgba(20, 40, 60, 0.07);
+  text-align: center;
+}
+
+.pf-stat__value {
+  font-size: 20px;
+  line-height: 1.1;
+  font-weight: 800;
+  color: var(--ink, #333b42);
+}
+
+.pf-stat__label {
+  font-size: 10.5px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--muted, #6b7780);
+}
+
+.pf-stat--blue {
+  border-top-color: var(--primary, #5eb5df);
+}
+
+.pf-stat--blue .pf-stat__value {
+  color: #1f6e96;
+}
+
+.pf-stat--red {
+  border-top-color: var(--red, #ff5a57);
+}
+
+.pf-stat--red .pf-stat__value {
+  color: #b3261e;
+}
+
+.pf-stat--amber {
+  border-top-color: var(--amber, #ffd23f);
+}
+
+.pf-stat--amber .pf-stat__value {
+  color: #745200;
+}
+
+.pf-stat--green {
+  border-top-color: var(--green, #58e06b);
+}
+
+.pf-stat--green .pf-stat__value {
+  color: #17612a;
+}
+
+.pf-members {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pf-member-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  background: var(--surface, #ffffff);
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(20, 40, 60, 0.07);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pf-member-link:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow, 0 6px 18px rgba(20, 40, 60, 0.1));
+}
+
+.pf-member-link:focus-visible {
+  outline: 3px solid rgba(47, 143, 191, 0.55);
+  outline-offset: 2px;
+}
+
+.pf-avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--primary, #5eb5df);
+  color: #142a36;
+  font-size: 12.5px;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.5);
+}
+
+.pf-member-link__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pf-member-link__name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink, #333b42);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pf-member-link__rel {
+  margin: 1px 0 0;
+  font-size: 11.5px;
+  color: var(--muted, #6b7780);
+}
+
+.pf-member-link__chevron {
+  flex: none;
+  display: inline-flex;
+  color: #8fa0ad;
+}
+
+.pf-member-link__chevron svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pf-members-empty {
+  margin: 0;
+  padding: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted, #6b7780);
+}
+
+/* Routine schedule link card */
+.pf-linkcard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  background: var(--surface, #ffffff);
+  border-radius: var(--radius, 16px);
+  box-shadow: 0 4px 14px rgba(20, 40, 60, 0.08);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pf-linkcard:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow, 0 6px 18px rgba(20, 40, 60, 0.1));
+}
+
+.pf-linkcard:focus-visible {
+  outline: 3px solid rgba(47, 143, 191, 0.55);
+  outline-offset: 2px;
+}
+
+.pf-linkcard__icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: #e8f4fa;
+  color: #1f6e96;
+}
+
+.pf-linkcard__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.pf-linkcard__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pf-linkcard__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink, #333b42);
+}
+
+.pf-linkcard__sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted, #6b7780);
+}
+
+.pf-linkcard__chevron {
+  flex: none;
+  display: inline-flex;
+  color: #8fa0ad;
+}
+
+.pf-linkcard__chevron svg {
+  width: 20px;
+  height: 20px;
+}
