@@ -86,7 +86,7 @@ function destinationCard(destination, member, today) {
     }, [
       el('span', { class: 'tv-card__badge', 'aria-hidden': 'true', text: countryCode(destination.name) }),
       el('div', { class: 'tv-card__main' }, [
-        el('h3', { class: 'tv-card__name', text: destination.name }),
+        el('h2', { class: 'tv-card__name', text: destination.name }),
         el('p', { class: 'tv-card__region' }, [icon('globe'), el('span', { text: region })]),
         el('div', { class: 'tv-card__status' }, [
           el('span', { class: `ic-badge ic-badge--${status.badge.tone}` }, [
