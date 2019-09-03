@@ -336,6 +336,9 @@ export function renderDestination(ctx = {}) {
   const countryOutbreaks = getActiveOutbreaks(OUTBREAKS).filter(
     (outbreak) => String(outbreak.country || '').trim().toLowerCase() === countryKey,
   );
+  const listedCount =
+    (Array.isArray(destination.required) ? destination.required.length : 0) +
+    (Array.isArray(destination.recommended) ? destination.recommended.length : 0);
 
   const plan = activeMember ? getTravelPlan(activeMember, destination, today) : null;
   const required = plan?.required || [];
@@ -434,7 +437,9 @@ export function renderDestination(ctx = {}) {
       coveredSection.append(
         el('p', {
           class: 'dest-covered__empty',
-          text: `None of the vaccinations for ${destination.name} are up to date in ${activeMember.name}'s records yet.`,
+          text: listedCount === 0
+            ? `No destination-specific vaccinations are listed for ${destination.name}. Keeping routine immunizations up to date is still recommended.`
+            : `None of the vaccinations for ${destination.name} are up to date in ${activeMember.name}'s records yet.`,
         }),
       );
     }
