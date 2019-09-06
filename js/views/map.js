@@ -570,8 +570,14 @@ export function renderMap(ctx = {}) {
     const list = filteredOutbreaks();
     renderMarkers(list);
     renderCards(list);
-    const prefix = activeFilter === 'all' ? '' : `${RISK_META[activeFilter]?.label || activeFilter} · `;
-    summaryCount.textContent = `${prefix}Showing ${list.length} of ${allActive.length} active ${allActive.length === 1 ? 'outbreak' : 'outbreaks'}`;
+    const noun = allActive.length === 1 ? 'outbreak' : 'outbreaks';
+    const filterLabel = activeFilter === 'all' ? '' : RISK_META[activeFilter]?.label || activeFilter;
+    const prefix = filterLabel ? `${filterLabel} · ` : '';
+    summaryCount.textContent = `${prefix}Showing ${list.length} of ${allActive.length} active ${noun}`;
+    svg.setAttribute(
+      'aria-label',
+      `Interactive world map showing ${list.length} of ${allActive.length} active ${noun}${filterLabel ? ` filtered to ${filterLabel}` : ''}. Outbreak details are listed below the map.`,
+    );
   }
 
   const mapCard = el('section', { class: 'mp-mapcard', 'aria-labelledby': 'mp-map-title' }, [
