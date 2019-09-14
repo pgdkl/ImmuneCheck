@@ -433,6 +433,15 @@
   box-shadow: 0 0 0 3px rgba(47, 143, 191, 0.55), 0 6px 18px rgba(20, 40, 60, 0.12);
 }
 
+.mp-card:focus {
+  outline: none;
+}
+
+.mp-card:focus-visible {
+  outline: 3px solid rgba(47, 143, 191, 0.6);
+  outline-offset: 2px;
+}
+
 .mp-card__top {
   display: flex;
   align-items: flex-start;
