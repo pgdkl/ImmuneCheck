@@ -1455,3 +1455,101 @@
   line-height: 1.5;
   color: var(--muted, #6b7780);
 }
+
+/* ---------- Narrow phone refinements (travel, destination, shared kit) ---------- */
+@media (max-width: 400px) {
+  .ic-topbar {
+    gap: 9px;
+    padding: 10px;
+  }
+
+  .ic-topbar__title {
+    font-size: 18px;
+  }
+
+  .ic-topbar__lead,
+  .ic-topbar__btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .ic-topbar__spacer {
+    width: 38px;
+    height: 38px;
+  }
+
+  .tv-member {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .tv-avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+  }
+
+  .tv-search {
+    padding: 0 6px 0 12px;
+  }
+
+  .tv-card {
+    gap: 10px;
+    padding: 12px 10px 12px 12px;
+  }
+
+  .tv-card__badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    font-size: 13px;
+  }
+
+  .tv-card__detail {
+    font-size: 11.5px;
+  }
+
+  .dest-hero {
+    padding: 16px 13px 14px;
+  }
+
+  .dest-hero__flag {
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+    font-size: 16px;
+  }
+
+  .dest-hero__name {
+    font-size: 21px;
+  }
+
+  .dest-stat {
+    padding: 9px 4px 8px;
+  }
+
+  .dest-stat__value {
+    font-size: 19px;
+  }
+
+  .dest-stat__label {
+    font-size: 10px;
+  }
+
+  .dest-need {
+    padding: 12px 12px 12px 16px;
+  }
+
+  .dest-need__head {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+
+  .dest-chip {
+    padding: 8px 9px;
+  }
+
+  .dest-outbreak {
+    padding: 13px 12px 12px;
+  }
+}
