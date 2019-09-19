@@ -579,3 +579,52 @@
 .mp-status--resolved::before {
   background: var(--risk-low);
 }
+
+/* ---------- Narrow phone refinements (map) ---------- */
+@media (max-width: 400px) {
+  .mp-demo {
+    gap: 8px;
+    padding: 10px 11px;
+  }
+
+  .mp-mapcard {
+    padding: 12px 11px 10px;
+  }
+
+  .mp-legend {
+    gap: 6px 11px;
+    font-size: 11.5px;
+  }
+
+  .mp-legend__hint {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .mp-chip {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .mp-summary {
+    flex-wrap: wrap;
+    gap: 2px 8px;
+  }
+
+  .mp-card {
+    padding: 12px 12px 11px 16px;
+  }
+
+  .mp-card__top {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+
+  .mp-card__disease {
+    font-size: 15.5px;
+  }
+
+  .mp-card__stat {
+    padding: 6px 8px;
+  }
+}
