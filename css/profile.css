@@ -1361,3 +1361,68 @@
   gap: 8px;
   margin-top: 2px;
 }
+
+/* ---------- Narrow phone refinements (alerts, profile, schedule) ---------- */
+@media (max-width: 400px) {
+  .al-summary {
+    gap: 9px;
+    padding: 13px;
+  }
+
+  .al-card {
+    padding: 12px 12px 11px 16px;
+  }
+
+  .al-card__head {
+    flex-wrap: wrap;
+    gap: 7px 9px;
+  }
+
+  .al-card__titles {
+    flex-basis: calc(100% - 46px);
+  }
+
+  .al-card__head > .ic-badge {
+    margin-left: auto;
+  }
+
+  .pf-identity {
+    gap: 11px;
+    padding: 14px;
+  }
+
+  .pf-identity__avatar {
+    width: 52px;
+    height: 52px;
+    font-size: 18px;
+  }
+
+  .pf-identity__name {
+    font-size: 18px;
+  }
+
+  .pf-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pf-member-link {
+    gap: 8px;
+    padding: 8px 9px;
+  }
+
+  .pf-linkcard {
+    padding: 12px;
+  }
+
+  .pf-danger__actions .ic-btn {
+    flex-basis: 100%;
+  }
+
+  .sch-card {
+    padding: 12px 12px 12px 16px;
+  }
+
+  .sch-intro {
+    padding: 13px;
+  }
+}
