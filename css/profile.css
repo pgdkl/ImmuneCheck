@@ -1427,3 +1427,21 @@
     padding: 13px;
   }
 }
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .pf-input,
+  .pf-select,
+  .pf-textarea,
+  .pf-switch__track,
+  .pf-switch__thumb,
+  .pf-member-link,
+  .pf-linkcard {
+    transition: none;
+  }
+
+  .pf-member-link:hover,
+  .pf-linkcard:hover {
+    transform: none;
+  }
+}

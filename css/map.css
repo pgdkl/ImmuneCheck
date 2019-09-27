@@ -628,3 +628,21 @@
     padding: 6px 8px;
   }
 }
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .mp-marker__pulse {
+    animation: none;
+    opacity: 0.3;
+  }
+
+  .mp-marker__dot,
+  .mp-chip,
+  .mp-card {
+    transition: none;
+  }
+
+  .mp-chip:active {
+    transform: none;
+  }
+}

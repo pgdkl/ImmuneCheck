@@ -1553,3 +1553,21 @@
     padding: 13px 12px 12px;
   }
 }
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ic-btn,
+  .ic-topbar__btn,
+  .tv-search,
+  .tv-search__clear,
+  .tv-card {
+    transition: none;
+  }
+
+  .ic-btn:active,
+  .ic-topbar__btn:active,
+  .tv-card:hover,
+  .tv-card:active {
+    transform: none;
+  }
+}
