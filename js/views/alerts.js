@@ -180,8 +180,8 @@ function outbreakAlertCard(alert, membersById) {
       ]),
       badge(high ? 'High priority' : 'Watch', high ? 'red' : 'amber', high ? 'alert' : 'clock'),
     ]),
-    el('p', { class: 'al-card__msg', text: alert.message || '' }),
   ];
+  if (alert.message) children.push(el('p', { class: 'al-card__msg', text: alert.message }));
   if (vaccine) {
     children.push(
       el('p', { class: 'al-card__vaccine' }, [
