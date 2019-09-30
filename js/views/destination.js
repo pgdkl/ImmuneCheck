@@ -1,3 +1,10 @@
+/**
+ * Destination view — route #/travel/:destinationId (accepts params.destinationId
+ * or params.id). Breaks the trip down into needed vaccines (missing / expired /
+ * expires soon), already covered vaccines, household coverage, notes and an
+ * outbreak callout when the destination country has active outbreaks.
+ * Data: getDestination(), OUTBREAKS, getTravelPlan(), getActiveOutbreaks().
+ */
 import { el } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { getDestination } from '../data/destinations.js';

@@ -1,3 +1,10 @@
+/**
+ * Outbreak map view — route #/map.
+ * Draws an inline SVG world map (equirectangular, viewBox 0 0 360 180,
+ * x = lon + 180, y = 90 - lat) with risk-coloured markers for active outbreaks,
+ * a legend, risk filter chips and risk-sorted outbreak cards below.
+ * Data: OUTBREAKS, getActiveOutbreaks(), sortOutbreaksByRisk(), getVaccine().
+ */
 import { el, clear, qsa } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { OUTBREAKS } from '../data/outbreaks.js';

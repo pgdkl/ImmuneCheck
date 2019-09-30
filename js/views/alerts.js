@@ -1,3 +1,10 @@
+/**
+ * Alerts view — route #/alerts.
+ * Combines household outbreak alerts (home country + active outbreaks) with
+ * vaccination expiry reminders from getAllAlerts(), filtered by the account's
+ * expiryAlerts and outbreakAlerts notification settings.
+ * Data: getAllAlerts(), OUTBREAKS, getVaccine(), todayISO().
+ */
 import { el } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { OUTBREAKS } from '../data/outbreaks.js';

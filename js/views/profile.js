@@ -1,3 +1,10 @@
+/**
+ * Profile view — route #/profile.
+ * Account form (name, HOME_COUNTRIES home country), notification toggles for
+ * expiryAlerts/outbreakAlerts, household summary, routine schedule link,
+ * JSON export/import of ctx.state, demo reset, logout, about and disclaimer.
+ * Actions: updateProfile(), importData(), resetDemo(), logout(), toast().
+ */
 import { el } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { HOME_COUNTRIES } from '../data/destinations.js';

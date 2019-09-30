@@ -1,3 +1,8 @@
+/**
+ * Routine schedule view — route #/schedule.
+ * Lists ROUTINE_SCHEDULE milestones as cards (age, vaccine names resolved via
+ * getVaccine(), notes), with a call to action to log a dose and a disclaimer.
+ */
 import { el } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { ROUTINE_SCHEDULE } from '../data/schedules.js';

@@ -1,3 +1,9 @@
+/**
+ * Travel view — route #/travel.
+ * Shows the active family member, a live destination search and one result
+ * card per destination with the number of vaccines still needed for that trip.
+ * Data: DESTINATIONS, searchDestinations(), getTravelPlan(), todayISO().
+ */
 import { el, clear } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { DESTINATIONS } from '../data/destinations.js';
