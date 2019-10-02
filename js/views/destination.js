@@ -22,6 +22,8 @@ const NEED_META = {
   soon: { label: 'Expires soon', tone: 'amber', iconName: 'clock' },
 };
 
+const NEED_PRIORITY = { expired: 0, missing: 1, soon: 2 };
+
 const RISK_META = {
   high: { label: 'High risk', tone: 'red' },
   medium: { label: 'Medium risk', tone: 'amber' },
@@ -196,6 +198,12 @@ function needCard(need, member) {
   return el('article', { class: `dest-need dest-need--${need.state}` }, children);
 }
 
+function sortNeedsByUrgency(needs) {
+  return [...needs].sort(
+    (a, b) => (NEED_PRIORITY[a.state] ?? 3) - (NEED_PRIORITY[b.state] ?? 3),
+  );
+}
+
 function needGroup(kind, title, hint, needs, member) {
   return el('div', { class: `dest-group dest-group--${kind}` }, [
     el('h3', { class: 'dest-group__label' }, [
@@ -203,7 +211,7 @@ function needGroup(kind, title, hint, needs, member) {
       el('span', { text: title }),
       el('span', { class: 'dest-group__hint', text: hint }),
     ]),
-    ...needs.map((need) => needCard(need, member)),
+    ...sortNeedsByUrgency(needs).map((need) => needCard(need, member)),
   ]);
 }
 
