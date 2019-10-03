@@ -36,18 +36,21 @@ const OUTBREAK_STATUS_LABELS = {
   resolved: 'Resolved',
 };
 
+function safeDecode(value) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 function resolveDestinationId(ctx) {
   const params = ctx.params || {};
   const direct = params.destinationId ?? params.id ?? ctx.query?.get?.('id');
-  if (direct) return String(direct);
+  if (direct) return safeDecode(String(direct));
   const hash = typeof location !== 'undefined' && typeof location.hash === 'string' ? location.hash : '';
   const match = hash.match(/^#\/travel\/([^/?#]+)/);
-  if (!match) return '';
-  try {
-    return decodeURIComponent(match[1]);
-  } catch {
-    return match[1];
-  }
+  return match ? safeDecode(match[1]) : '';
 }
 
 function resolveActiveMember(ctx) {
