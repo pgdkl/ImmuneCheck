@@ -394,7 +394,31 @@ export function renderProfile(ctx = {}) {
     class: 'ic-btn ic-btn--ghost ic-btn--sm',
     type: 'button',
     onClick: copyExport,
-  }, [icon('download'), el('span', { text: 'Copy JSON' })]);
+  }, [icon('edit'), el('span', { text: 'Copy JSON' })]);
+
+  const downloadBtn = el('button', {
+    class: 'ic-btn ic-btn--ghost ic-btn--sm',
+    type: 'button',
+    onClick: downloadExport,
+  }, [icon('download'), el('span', { text: 'Download .json' })]);
+
+  function downloadExport() {
+    try {
+      const blob = new Blob([exportText], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'immunecheck-backup.json';
+      link.hidden = true;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('Backup file downloaded', 'success');
+    } catch {
+      toast('Could not create a backup file in this browser.', 'error');
+    }
+  }
 
   async function copyExport() {
     try {
@@ -487,7 +511,7 @@ export function renderProfile(ctx = {}) {
           text: 'A full snapshot of this browser’s ImmuneCheck state as JSON. Copy it somewhere safe to keep a backup.',
         }),
         exportArea,
-        el('div', { class: 'pf-data__actions' }, [copyBtn]),
+        el('div', { class: 'pf-data__actions' }, [copyBtn, downloadBtn]),
       ]),
       el('div', { class: 'pf-data__block' }, [
         el('h3', { class: 'pf-data__title' }, [icon('upload'), el('span', { text: 'Import data' })]),
