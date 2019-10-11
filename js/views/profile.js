@@ -306,8 +306,13 @@ export function renderProfile(ctx = {}) {
     }
   }
 
+  const toggleError = el('p', { class: 'pf-error', id: 'pf-toggle-error', role: 'alert' });
+  toggleError.hidden = true;
+
   async function handleToggle(key, checkbox) {
     const nextSettings = { ...draft.settings, [key]: checkbox.checked };
+    toggleError.hidden = true;
+    toggleError.textContent = '';
     checkbox.disabled = true;
     try {
       const result = await actions.updateProfile?.({
@@ -317,13 +322,18 @@ export function renderProfile(ctx = {}) {
       });
       if (result && result.ok === false) {
         checkbox.checked = !checkbox.checked;
-        toast(errorText(result, 'Could not save notification settings.'), 'error');
+        const message = errorText(result, 'Could not save notification settings.');
+        toggleError.textContent = message;
+        toggleError.hidden = false;
+        toast(message, 'error');
       } else {
         draft.settings = nextSettings;
         toast(nextSettings[key] ? 'Notifications turned on' : 'Notifications turned off', 'success');
       }
     } catch {
       checkbox.checked = !checkbox.checked;
+      toggleError.textContent = 'Could not save notification settings. Please try again.';
+      toggleError.hidden = false;
       toast('Could not save notification settings.', 'error');
     } finally {
       checkbox.disabled = false;
@@ -375,6 +385,7 @@ export function renderProfile(ctx = {}) {
           onChange: (event) => handleToggle('outbreakAlerts', event.target),
         }),
       ]),
+      toggleError,
       el('p', { class: 'pf-hint', text: 'Changes to notifications are saved straight away.' }),
     ]),
   ]);
