@@ -454,6 +454,9 @@ export function renderProfile(ctx = {}) {
     id: 'pf-import',
     'aria-label': 'Paste ImmuneCheck export JSON to import',
     placeholder: 'Paste an ImmuneCheck JSON backup here…',
+    onInput: () => {
+      if (!importMsg.hidden) setImportMsg('', '');
+    },
   });
   importArea.rows = 4;
 
