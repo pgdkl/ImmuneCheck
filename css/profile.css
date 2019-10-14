@@ -1206,6 +1206,62 @@
   color: #4d5a64;
 }
 
+/* Age shortcut chips */
+.sch-jump {
+  display: flex;
+  gap: 7px;
+  margin: 0 -2px;
+  padding: 2px 2px 4px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sch-jump::-webkit-scrollbar {
+  display: none;
+}
+
+.sch-jump__item {
+  flex: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sch-jump__chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border: 1.5px solid var(--border, #d7e0e6);
+  border-radius: 999px;
+  background: var(--surface, #ffffff);
+  color: #33424d;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease,
+    transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sch-jump__chip:hover {
+  border-color: var(--primary, #5eb5df);
+  background: #f4fafd;
+  color: #1f6e96;
+}
+
+.sch-jump__chip:active {
+  transform: scale(0.97);
+}
+
+.sch-jump__chip:focus-visible {
+  outline: 3px solid rgba(47, 143, 191, 0.55);
+  outline-offset: 2px;
+}
+
 .sch-list {
   display: flex;
   flex-direction: column;
@@ -1230,6 +1286,16 @@
   background: var(--surface, #ffffff);
   border-radius: var(--radius, 16px);
   box-shadow: 0 4px 14px rgba(20, 40, 60, 0.08);
+  scroll-margin-top: 84px;
+}
+
+.sch-card:focus {
+  outline: none;
+}
+
+.sch-card:focus-visible {
+  outline: 3px solid rgba(47, 143, 191, 0.6);
+  outline-offset: 2px;
 }
 
 .sch-card::before {
@@ -1436,12 +1502,14 @@
   .pf-switch__track,
   .pf-switch__thumb,
   .pf-member-link,
-  .pf-linkcard {
+  .pf-linkcard,
+  .sch-jump__chip {
     transition: none;
   }
 
   .pf-member-link:hover,
-  .pf-linkcard:hover {
+  .pf-linkcard:hover,
+  .sch-jump__chip:active {
     transform: none;
   }
 }
