@@ -82,6 +82,13 @@ function scheduleCard(item, index) {
   return el('li', { class: 'sch-item' }, [card]);
 }
 
+function shortAge(age) {
+  const text = String(age || '').trim();
+  if (!text) return 'Age';
+  const paren = text.indexOf(' (');
+  return paren > 0 ? text.slice(0, paren) : text;
+}
+
 function ctaCard(activeMember) {
   const actions = [];
   if (activeMember) {
@@ -132,10 +139,41 @@ export function renderSchedule(ctx = {}) {
   );
 
   if (items.length) {
-    view.append(
-      el('ol', { class: 'sch-list', 'aria-label': 'Routine immunization schedule by age' },
-        items.map((item, index) => scheduleCard(item, index))),
-    );
+    const cards = [];
+    const reduceMotion = typeof window !== 'undefined'
+      && typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function jumpTo(index) {
+      const card = cards[index];
+      if (!card) return;
+      card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      card.tabIndex = -1;
+      card.focus({ preventScroll: true });
+    }
+
+    const list = el('ol', { class: 'sch-list', 'aria-label': 'Routine immunization schedule by age' });
+    items.forEach((item, index) => {
+      const row = scheduleCard(item, index);
+      cards[index] = row.querySelector('.sch-card');
+      list.append(row);
+    });
+
+    if (items.length > 1) {
+      view.append(
+        el('ul', { class: 'sch-jump', 'aria-label': 'Jump to an age milestone' },
+          items.map((item, index) => el('li', { class: 'sch-jump__item' }, [
+            el('button', {
+              class: 'sch-jump__chip',
+              type: 'button',
+              'aria-label': `Jump to ${item.age || `milestone ${index + 1}`}`,
+              onClick: () => jumpTo(index),
+            }, [el('span', { text: shortAge(item.age) })]),
+          ]))),
+      );
+    }
+
+    view.append(list);
   } else {
     view.append(
       el('div', { class: 'ic-empty' }, [
