@@ -1,0 +1,73 @@
+NOTICE
+======
+
+ImmuneCheck — web prototype
+This notice covers the original project material kept in this repository and
+the third-party or factual content used by the prototype. For the medical and
+privacy disclaimer, see docs/DISCLAIMER.md.
+
+Original project content
+------------------------
+ImmuneCheck began as a Hacking Health hackathon project (2018) and this
+repository started as its design repository. The following material comes
+from that original project and remains the work of the original team:
+
+- the project story, team biographies and photo caption in README.md;
+- the iPhone mockups in screenshots/ (iphonelogin.png, iphonerecord.png,
+  iphonevaccinations.png);
+- the brand assets in Logos/ (IC.svg, logo.png, logos.png);
+- the design and research files in final product/ (immune.xd, dcf MODEL.xlsx,
+  live-outbreak-worldmap.txt).
+
+These files are kept for continuity and attribution. Nothing in the web
+prototype additions asserts ownership over them, and nothing in this
+repository implies endorsement by the hackathon, universities, employers or
+public health bodies mentioned in the team biographies.
+
+Runtime software
+----------------
+The web prototype has no third-party runtime libraries. It does not bundle or
+fetch any framework, utility library, icon pack, font, analytics package or
+SDK. Everything runs on browser platform features: HTML, CSS, ES modules, SVG,
+the Web Crypto API (crypto.subtle, crypto.randomUUID), localStorage, the
+Service Worker and Cache Storage APIs, and hash-based navigation.
+
+- Typography uses the operating system's UI font stack; no fonts are included
+  in or fetched by the project.
+- The icons in js/ui/icons.js are original inline SVG shapes drawn for the
+  prototype.
+- The world map in the map view is a schematic SVG drawn for the prototype.
+  It is an equirectangular illustration intended for showing approximate
+  outbreak locations, not a survey-accurate or navigational map.
+
+Development tooling
+-------------------
+Node.js is used for development and testing only, through its built-in test
+runner (node --test, node:test, node:assert) and syntax checker (node --check).
+Node.js is not required to run the app and is not distributed with it. Node.js
+is a separate project available under its own license.
+
+Icons and brand mark
+--------------------
+assets/icons/icon-192.png and assets/icons/icon-512.png are generated from the
+ImmuneCheck mark in Logos/ for Progressive Web App installation. The app
+icons and the login screen mark reproduce that original project branding.
+
+Demo data and factual references
+--------------------------------
+The vaccine catalog, validity periods, destination requirements and routine
+immunization schedule in js/data/ (and the seed records in js/core/store.js)
+are simplified demo content written for the prototype. They are inspired by
+general public-health reference material — routine childhood immunization
+schedules and travel health advice — but are not copied from, reviewed by or
+endorsed by any public health agency. They are not authoritative and must not
+be used for medical or travel decisions.
+
+The outbreak reports in js/data/outbreaks.js are fictional. Countries,
+diseases and report dates are set in 2018–2019 for realism, while the case
+counts, risk levels, statuses and summaries were invented to exercise the map
+and alert features. Each record is labelled source: "Demo surveillance feed".
+The prototype connects to no live outbreak or surveillance service.
+
+Vaccine, disease and country names are used descriptively. Any trademarks or
+service marks referenced remain the property of their respective owners.
